@@ -1504,6 +1504,342 @@ body{background-color:#faf8f3}
 .mg-pbtn:hover { background:rgba(255,255,255,.1); color:#fff; }
 .mg-pbtn.active { background:rgba(201,123,61,.15); color:#C97B3D; border-color:rgba(201,123,61,.4); }
 </style>
+
+<style id="live-css">
+/* ===== 📺 直播 (pseudo-live loop, js/live.js) ===== */
+.mode-link b{font-size:16px;font-weight:600;color:inherit}.mode-link b span{font-size:12px;font-weight:400;opacity:.6;margin-left:3px}
+.mode-link small{font-size:11px;font-weight:400;opacity:.55;letter-spacing:.04em}
+.nav-list{justify-content:center}
+.cat-row{background:#14141d;border-top:1px solid #1f1f2a;padding:10px 16px 12px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.cat-lead{font-size:13px;color:#c9c9d2}.cat-lead b{color:#E0955A;font-weight:600;margin-right:4px}.cat-lead span{color:#6f6f7c;font-size:11.5px;margin-left:4px}
+body.live-on .cat-lead b{color:#ff5a4f}
+.cat-btns{display:flex;gap:8px;justify-content:center;width:100%;max-width:640px}
+.cat-btn{flex:1;background:#1c1c27;border:1px solid #2a2a37;border-radius:10px;padding:8px 10px;color:#bdbdc8;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;transition:border-color .2s,background .2s}
+.cat-btn b{font-size:15px;font-weight:600;color:#e8e8ee}.cat-btn b span{font-size:11px;font-weight:400;color:#7d7d8a;margin-left:2px}
+.cat-btn small{font-size:11.5px;color:#8b8b97}
+.cat-btn:hover{border-color:#4a4a5a}
+.cat-btn.on{border-color:#C97B3D;background:rgba(201,123,61,.14)}.cat-btn.on b{color:#fff}.cat-btn.on small{color:#E0955A}
+.live-chs{display:none!important}
+/* --- 直播 / 点播 switch inside the header --- */
+.hero-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.hero-mode{position:absolute;right:40px;bottom:36px;text-align:right;z-index:4}
+.mode-sw{display:inline-flex;background:rgba(12,12,18,.72);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:3px;backdrop-filter:blur(6px)}
+.mode-sw{padding:4px!important}
+.mode-sw .mode-link{background:transparent;border:0;color:#d4d4dc;font-family:inherit;padding:9px 26px 8px;border-radius:999px;cursor:pointer;display:inline-flex;flex-direction:column;align-items:center;gap:2px;min-width:0;line-height:1.1}
+.mode-sw .ml-zh{font-size:20px;font-weight:600;display:inline-flex;align-items:center;gap:7px;letter-spacing:.04em}
+.mode-sw .ml-en{font-size:12px;font-weight:500;letter-spacing:.06em;opacity:.75}
+.mode-sw .nl-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff3b30;animation:lvp 1.4s infinite}
+.mode-sw .mode-link:hover{color:#fff}
+.mode-sw .mode-link.active{background:#C97B3D;color:#fff}
+.mode-sw .mode-link.active .nl-dot{background:#fff}
+.mode-sw .nl-dot{margin:0!important}
+.hero-mode-hint{font-size:13px;color:#cfcfd6;margin-top:6px;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+.cat-row{flex-direction:row!important;justify-content:center;align-items:center;gap:14px!important;padding:4px 16px!important;border-top:0!important}
+.cat-lead{display:none!important}
+.bar-mode{display:none}
+body.hero-gone .bar-mode{display:inline-flex}
+.bar-mode{flex:none}.bar-mode .mode-link{padding:5px 14px 4px}.bar-mode .ml-zh{font-size:15px}.bar-mode .ml-en{font-size:10.5px}
+body.hero-gone .cat-btn small{display:none}
+.cat-btns{max-width:620px!important}
+.cat-btn{background:transparent!important;border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;padding:7px 6px 6px!important}
+.cat-btn.on{border-bottom-color:#C97B3D!important;background:transparent!important}
+.nav-container:empty{display:none}
+/* --- compact header + 直播 player sized to the screen --- */
+.site-header{transition:height .3s,min-height .3s}
+body .site-header{height:190px!important;min-height:0!important}
+/* film strip scaled with the shorter header (same proportions as the 300px one) */
+body .hero-strip{height:100%;border-top-width:3px;border-bottom-width:3px}
+body .hero-strip::before,body .hero-strip::after{height:17px;background-size:100% 8px;
+  background-image:repeating-linear-gradient(to right,transparent 0 4px,#FFE07A 4px 13px,transparent 13px 17px)}
+body .hero-strip .still{margin:21px 4px;height:calc(100% - 42px)}
+body .hero-content{padding-bottom:18px}
+body .hero-title{font-size:34px;margin-bottom:4px}
+body .hero-zh{margin-bottom:6px}
+body .hero-mode{bottom:18px}
+body.live-on .main-content{padding-top:0!important}
+body.live-on .live-wrap{border-top-left-radius:0;border-top-right-radius:0}
+body.live-on .live-wrap{margin-top:0;padding-top:12px}
+/* video + control bar never taller than what's left of the screen (header 190 + bar + channel rows ≈ 380px) */
+.live-stage{max-width:max(480px,calc((100vh - 430px) * 16 / 9));margin:0 auto}
+/* desktop: controls in a narrow column beside the video (saves the bar's height) */
+.live-bar .land{display:none}
+/* desktop: the control buttons sit in the row right above the video (moved there by live.js);
+   phones and full screen keep them with the video */
+.live-ctl{display:none}
+.live-mini .mn.later{display:none}
+@media(min-width:769px){
+ .live-ctl{display:flex;align-items:center}
+ .live-ctl .live-bar{background:none;border:0;padding:0;gap:6px;flex-direction:row;flex-wrap:nowrap}
+ .live-ctl .live-bar .sp{display:none}
+ .live-ctl .live-bar button{background:#1a1a24;border:1px solid #262633;padding:4px 10px;font-size:13px;border-radius:6px;white-space:nowrap}
+ .live-ctl .live-bar button:hover{border-color:#3a3a48}
+ .live-ctl .live-bar button span{font-size:12.5px}
+ .live-ctl .live-bar .back{background:#e5352a;border-color:#e5352a}
+ .live-ctl .live-bar .back span{display:none}
+ .live-head{justify-content:flex-start!important;gap:10px;flex-wrap:nowrap!important}
+ .live-head>div:first-child,.live-ctl{flex:none}
+ .live-mini{flex:1 1 auto;min-width:0;justify-content:flex-end}
+ .live-mini .mini-next{min-width:0;overflow:hidden}.live-mini .mn{max-width:100%}
+ .live-mini .live-all{flex:none}
+ .live-subs{padding-bottom:8px}
+ /* row above the video: [节目单][Next]  ·  [LIVE] centred  ·  [开声音][暂停][全屏] */
+ .live-head{display:grid!important;grid-template-columns:1fr auto 1fr;align-items:center}
+ .live-head>div:first-child{grid-column:2;grid-row:1}
+ .live-head .live-mini{grid-column:1;grid-row:1;margin:0;justify-content:flex-start}
+ .live-mini .live-all{order:-1}
+ .live-head .live-ctl{grid-column:3;grid-row:1;justify-self:end}
+ .live-ctl .live-bar .back{display:none!important}
+}
+@media(min-width:769px) and (max-width:1100px){.live-head .live-all span{display:none}}
+/* after a pause the top badge itself is the 回到直播 button */
+.live-badge .go{display:none;font-weight:700}
+.live-kicker .live-badge.behind{cursor:pointer;background:#3a3a46}
+.live-kicker .live-badge.behind:hover{background:#e5352a}
+.live-kicker .live-badge.behind .go{display:inline}
+@media(max-width:768px){.live-kicker .live-badge.behind .go{display:none}
+ .live-bar button{white-space:nowrap}
+ /* while 回到直播 shows, the other phone buttons are icons only so nothing wraps */
+ .live-bar:has(.back:not([hidden])) button:not(.back):not(.exit) span{display:none}}
+/* phone: LIVE badge, Next and 节目单 share one line */
+@media(max-width:768px){
+ .live-head{flex-wrap:nowrap!important;gap:8px!important}
+ .live-head>div:first-child{flex:none}
+ .live-head .live-mini{flex:1 1 auto;width:auto;min-width:0;margin:0}
+ .live-mini .mini-next{min-width:0;overflow:hidden}
+ .live-mini .mn em{display:none}
+ .live-all .fl{display:none}
+}
+/* "XZ 轮播频道" label in front of 剧集 / 音乐 / 综艺 — 直播 only, desktop only, not in the scrolled bar */
+.cat-label{display:none}
+@media(min-width:769px){
+ body.live-on:not(.hero-gone) .cat-label{display:flex;align-items:baseline;gap:6px;flex:none;padding-right:16px;border-right:1px solid #2a2a37;
+  font-size:12px;letter-spacing:.18em;color:#E0955A;font-weight:600;white-space:nowrap}
+ .cat-label span{font-size:10.5px;letter-spacing:.14em;color:#8b8b97;text-transform:uppercase}
+}
+@media(min-width:769px){
+ .live-stage{display:flex;max-width:max(480px,calc((100vh - 385px) * 16 / 9))}
+ .live-stage .live-box{flex:1 1 auto;min-width:0}
+}
+/* phone: 横屏 button; exit button shows its words */
+@media(max-width:768px){
+ #liveFs span{display:inline!important}
+ .live-bar .fs.exit span{display:inline!important}
+}
+/* fallback full screen for phones without the Fullscreen API (iPhone): fill the page, rotate for 横屏 */
+.live-stage.fake-fs{position:fixed;inset:0;z-index:100001;display:flex;flex-direction:column;width:100vw;height:100vh;height:100dvh;max-width:none;border-radius:0;margin:0}
+.live-stage.fake-fs .live-box{flex:1 1 auto;min-height:0;aspect-ratio:auto}
+.live-stage.fake-fs.rot{left:50%;top:50%;right:auto;bottom:auto;width:100vh;width:100dvh;height:100vw;transform:translate(-50%,-50%) rotate(90deg)}
+.live-stage:fullscreen .live-bar,.live-stage.fake-fs .live-bar{flex:none}
+/* full screen: control bar across the top of the screen */
+.live-stage:fullscreen .live-bar,.live-stage:-webkit-full-screen .live-bar,.live-stage.fake-fs .live-bar{order:-1;border-top:0;border-bottom:1px solid #23232e}
+@media(max-width:768px){
+ body .site-header{height:auto!important;min-height:200px!important}
+ body .hero-strip{top:50%}
+ body .hero-title{font-size:24px}
+ .live-stage{max-width:none}
+}
+@media(max-width:768px){
+ .hero-mode{position:static;text-align:left}
+ .hero-mode-hint{display:none}
+ .mode-sw .mode-link{padding:7px 18px 6px}.mode-sw .ml-zh{font-size:17px}.mode-sw .ml-en{font-size:11px}
+ .hero-actions{gap:8px;flex-wrap:nowrap;justify-content:space-between}
+ .hero-mode{flex:none}
+ .hero-play{flex:none;white-space:nowrap}
+ .mode-sw{padding:3px!important}.mode-sw .mode-link{padding:5px 12px 4px}.mode-sw .ml-zh{font-size:15px;gap:5px}.mode-sw .ml-en{font-size:10px}.mode-sw .nl-dot{width:7px;height:7px}
+}
+@media(max-width:360px){
+ .hero-play{font-size:11px;padding:6px 10px}
+ .hero-mode .mode-sw .mode-link{padding:5px 9px 4px}
+ .hero-content{padding-left:14px!important;padding-right:14px!important}
+}
+@media(max-width:768px){
+ .cat-row{padding:2px 8px!important;gap:8px!important}
+ .bar-mode .mode-link{padding:5px 10px}.bar-mode .ml-zh{font-size:14px}.bar-mode .ml-en{display:none}
+}
+.live-head .live-sub{display:none}.live-head{margin-bottom:8px;align-items:center!important;justify-content:space-between}
+.live-mini{display:flex;align-items:center;gap:10px;margin-left:auto;min-width:0}
+.mini-next{display:flex;gap:6px;min-width:0;cursor:pointer}
+.mn{display:flex;align-items:baseline;gap:6px;background:#1a1a24;border:1px solid #262633;border-radius:6px;padding:4px 9px;font-size:12.5px;white-space:nowrap;max-width:230px;min-width:0}
+.mn:hover{border-color:#3a3a48}
+.mn em{font-style:normal;font-size:11px;color:#E0955A;font-weight:600}
+.mn .t{font:11.5px ui-monospace,Consolas,monospace;color:#8b8b97}
+.mn .n{color:#e6e6ec;overflow:hidden;text-overflow:ellipsis}
+.mn.later em{color:#8b8b97}
+.live-all{padding:5px 12px!important}
+@media(max-width:768px){.live-mini{width:100%;margin:2px 0 0}.mn.later{display:none}.mn{max-width:none;flex:1}.mini-next{flex:1}.live-all{flex:none}.live-all span{display:none}
+ .live-mini .live-all{width:auto!important;order:0!important;margin:0!important;padding:5px 10px!important}
+ .mn{overflow:hidden}}
+@media(max-width:768px){
+ .cat-row{padding:8px 10px 10px}.cat-lead span{display:none}.cat-btns{gap:6px}.cat-btn{padding:7px 4px}.cat-btn b{font-size:14px}.cat-btn b span{display:none}.cat-btn small{font-size:10.5px}}
+.nav-live .nl-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#e5352a;margin-right:6px;vertical-align:1px;animation:lvp 1.4s infinite}
+@keyframes lvp{50%{opacity:.25}}
+.live-wrap{background:#0f0f17;border-radius:14px;padding:18px 18px 16px;margin:6px 0 24px;color:#eee;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.live-head{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+.live-kicker{font-size:12px;letter-spacing:.18em;color:#E0955A;text-transform:uppercase;font-weight:600}
+.live-sub{font-size:14px;color:#cfcfd6;margin-top:2px}.live-sub span{color:#7d7d8a;font-size:12px;margin-left:4px}
+.live-chs{display:flex;gap:6px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+.live-ch{border:1px solid #2b2b38;background:transparent;color:#a9a9b6;border-radius:999px;padding:7px 14px;font-size:14px;cursor:pointer;white-space:nowrap}
+.live-ch b{font:500 11px ui-monospace,Consolas,monospace;color:#5e5e6c;margin-right:6px}
+.live-ch span{font-size:11px;color:#6f6f7c;margin-left:5px}
+.live-ch.on{border-color:#C97B3D;color:#fff;background:rgba(201,123,61,.12)}.live-ch.on b{color:#E0955A}
+.live-subs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin;padding:0 0 10px;margin-top:-2px}
+.live-subs[hidden]{display:none}
+/* sub-channel row: 「全部 ▾」 opens a table of every sub-channel; faded edges + ‹ › arrows (desktop) show there is more */
+.ls-wrap{padding:0 0 8px}.ls-wrap[hidden]{display:none}
+.ls-row{display:flex;align-items:center;gap:6px}
+.ls-vp{position:relative;flex:1;min-width:0}
+.ls-vp .live-subs{padding:0!important;margin:0;scrollbar-width:none;scroll-behavior:smooth}
+.ls-vp .live-subs::-webkit-scrollbar{display:none}
+.ls-fl,.ls-fr{position:absolute;top:0;bottom:0;width:40px;pointer-events:none;transition:opacity .2s}
+.ls-fl{left:0;background:linear-gradient(90deg,#14141d,rgba(20,20,29,0))}
+.ls-fr{right:0;background:linear-gradient(270deg,#14141d,rgba(20,20,29,0))}
+.ls-ar{flex:none;width:26px;height:26px;border-radius:50%;border:1px solid #3a3a48;background:#1c1c26;color:#e8e8ee;cursor:pointer;font-size:16px;line-height:1;padding:0 0 2px}
+.ls-ar:hover{border-color:#C97B3D}.ls-ar.off{opacity:.25;cursor:default}
+.ls-all{flex:none;display:inline-flex;align-items:center}.ls-all .ls-caret{font-size:0;width:8px;height:8px;margin:-4px 2px 0 9px;border-right:2.5px solid #E0955A;border-bottom:2.5px solid #E0955A;display:inline-block;transform:rotate(45deg);transition:transform .2s}
+.ls-all.on .ls-caret{border-color:#fff}
+.ls-all[aria-expanded="true"] .ls-caret{transform:rotate(225deg);margin-top:4px}
+.ls-all:not(.on){border:1px solid #3a3a48}
+.ls-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:8px;padding:10px;background:#1a1a24;border:1px solid #2a2a37;border-radius:10px}
+.ls-grid[hidden]{display:none}
+.ls-tile{background:#22222d;border:1px solid #2a2a37;border-radius:8px;padding:7px 10px;text-align:left;color:#e8e8ee;cursor:pointer;font-size:13px}
+.ls-tile:hover{border-color:#4a4a5a}
+.ls-tile small{display:block;color:#8b8b97;font-size:11px;margin-top:2px}
+.ls-tile.on{border-color:#C97B3D;background:rgba(201,123,61,.16)}
+@media(max-width:768px){.ls-wrap{padding:0 14px 10px}.ls-ar{display:none}.ls-grid{grid-template-columns:1fr 1fr;gap:6px;padding:8px}
+ .ls-tile{display:flex;align-items:baseline;gap:6px;padding:6px 9px;font-size:13px;min-width:0}
+ .ls-tile{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ls-tile small{display:inline;margin:0;flex:none}}
+.live-subch{flex:none;border:0;background:#1c1c26;color:#a9a9b6;border-radius:6px;padding:5px 11px;font-size:13px;cursor:pointer;white-space:nowrap}
+.live-subch span{font:11px ui-monospace,Consolas,monospace;color:#6f6f7c;margin-left:3px}
+.live-subch:hover{color:#fff}
+.live-subch.on{background:#C97B3D;color:#fff}.live-subch.on span{color:#ffe9d6}
+.live-stage{background:#000;border-radius:10px;overflow:hidden}
+.live-stage:fullscreen{display:flex;flex-direction:column;width:100vw;height:100vh;border-radius:0}
+.live-stage:-webkit-full-screen{display:flex;flex-direction:column;width:100vw;height:100vh;border-radius:0}
+.live-stage:fullscreen .live-box{flex:1 1 auto;min-height:0;aspect-ratio:auto}
+.live-stage:-webkit-full-screen .live-box{flex:1 1 auto;min-height:0;aspect-ratio:auto}
+.live-stage:fullscreen .live-bar{flex:none}
+.live-box{position:relative;aspect-ratio:16/9;background:#000}
+.live-box iframe,#livePlayer{position:absolute;inset:0;width:100%;height:100%;border:0}
+.live-shield{position:absolute;inset:0;z-index:2}
+.live-ov{position:absolute;z-index:3;pointer-events:none}
+.live-tl{top:12px;left:12px}
+.live-badge{display:inline-flex;align-items:center;gap:7px;background:#e5352a;color:#fff;font-size:12px;font-weight:700;padding:4px 9px;border-radius:4px;letter-spacing:.06em}
+.live-badge i{width:7px;height:7px;border-radius:50%;background:#fff;animation:lvp 1.4s infinite}
+.live-badge .clk{font:500 12px ui-monospace,Consolas,monospace;opacity:.9}
+/* LIVE badge sits on the channel title line; inside the video only in full screen */
+.live-kicker{display:flex;align-items:center;gap:10px}.live-kicker .live-badge{letter-spacing:.06em;text-transform:none}
+.live-tl{display:none!important}
+/* full screen: the same row as above the video (moved in by live.js) — Next · LIVE centred · buttons */
+.live-stage.is-fs .live-head{display:grid!important;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px!important;
+  flex:none;margin:0!important;padding:8px 12px!important;background:#16161f;border-bottom:1px solid #23232e}
+.live-stage.is-fs .live-head>div:first-child{grid-column:2;grid-row:1}
+.live-stage.is-fs .live-head .live-mini{grid-column:1;grid-row:1;margin:0;width:auto;min-width:0;justify-content:flex-start}
+.live-stage.is-fs .live-head .live-all{display:none!important}
+.live-stage.is-fs .live-ctl{display:flex!important;grid-column:3;grid-row:1;justify-self:end}
+.live-stage.is-fs .live-ctl .live-bar{background:none;border:0;padding:0;gap:6px;flex-wrap:nowrap}
+.live-stage.is-fs .live-ctl .live-bar .sp,.live-stage.is-fs .live-ctl .live-bar .back{display:none!important}
+/* phone, under the video: buttons grouped on the right; 回到直播 joins on their left */
+.live-stage>.live-bar{justify-content:flex-end}
+.live-stage>.live-bar .sp{display:none}
+.live-stage>.live-bar .back{order:-1}
+/* phone full screen held upright: compact row — LIVE left, icon buttons right, no Next */
+@media(max-width:768px){
+ .live-stage.is-fs:not(.rot) .live-head{display:flex!important;justify-content:space-between;padding:6px 8px!important}
+ .live-stage.is-fs:not(.rot) .live-head .live-mini{display:none}
+ .live-stage.is-fs:not(.rot) .live-ctl .live-bar button:not(.land) span{display:none!important}
+ .live-stage.is-fs:not(.rot) .live-ctl #liveFs span{display:none!important}
+ .live-stage.is-fs .live-badge{white-space:nowrap}
+}
+/* 横屏 / 竖屏 only inside full screen, only on touch phones */
+@media (pointer:coarse){.live-stage.is-fs .live-ctl .live-bar .land{display:inline-flex}}
+/* 横屏 when the phone can't lock the screen itself: turn the player sideways */
+.live-stage.is-fs.rot:not(.fake-fs){position:fixed!important;left:50%!important;top:50%!important;width:100vh!important;height:100vw!important;transform:translate(-50%,-50%) rotate(90deg)}
+.live-stage.is-fs .live-kicker .live-badge.behind .go{display:inline!important}
+.live-badge .lag{display:none}
+.live-badge.behind{background:rgba(40,40,50,.85)}.live-badge.behind i{background:#999;animation:none}
+.live-badge.behind .on{display:none}.live-badge.behind .lag{display:inline}
+.live-bug{top:12px;right:14px;text-align:right;text-shadow:0 1px 4px rgba(0,0,0,.7);opacity:.85}
+.live-bug .b1{font:800 19px/1 Georgia,serif;color:#fff}.live-bug .b1 em{color:#E0955A;font-style:italic}
+.live-bug .b2{font-size:10px;letter-spacing:.18em;color:#ddd;margin-top:3px}
+.live-l3{left:0;bottom:26px;display:flex;max-width:80%;transform:translateX(-105%);transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.live-l3.show{transform:none}
+.live-l3 .tag{background:#C97B3D;color:#fff;font-size:12.5px;font-weight:700;padding:0 11px;display:flex;align-items:center;white-space:nowrap}
+.live-l3 .body{background:rgba(12,12,18,.9);padding:7px 16px 8px 12px;min-width:0}
+.live-l3 .t{font-size:18px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.live-l3 .m{font-size:12px;color:#bdbdc8}
+.live-next{right:12px;bottom:26px;background:rgba(10,10,15,.8);border-radius:6px;padding:5px 10px;font-size:12px;max-width:40%;text-align:right}
+.live-next .k{color:#9a9aa6;font-size:11px}.live-next .k span{color:#E0955A;font-family:ui-monospace,Consolas,monospace}
+.live-next .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.live-prog{left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.12)}.live-prog i{display:block;height:100%;width:0;background:#C97B3D}
+.live-sound{position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.7);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:11px 20px;font-size:15px;font-weight:600;cursor:pointer;white-space:nowrap}
+.live-sound span{font-weight:400;opacity:.75;font-size:13px}.live-sound[hidden]{display:none}
+.live-bar{display:flex;align-items:center;gap:6px;padding:8px 10px;background:#16161f;border-top:1px solid #23232e}
+.live-bar button{background:#22222d;color:#eee;border:0;border-radius:6px;padding:7px 12px;font-size:14px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.live-bar button span{font-size:13px;color:#cfcfd6}
+.live-bar .back{background:#e5352a;color:#fff;font-weight:700}.live-bar .back span{color:#fff;opacity:.8;font-weight:400;font-size:11px}
+.live-bar .back[hidden]{display:none}
+.live-bar .sp{flex:1}
+.live-curtain{position:absolute;inset:0;z-index:4;background:rgba(8,8,12,.92);border:0;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer}
+.live-curtain b{font-size:20px}.live-curtain span{font-size:13px;color:#aaa}.live-curtain[hidden]{display:none}
+body.live-on .search-container,body.live-on #search-results-count{display:none}
+/* Featured card removed on 点播 too (the hero ▶ 观看「光影足迹」 button still plays the reel) */
+/* My Playlist (Play 播放) belongs to 点播 — hidden on 直播; the saved list is untouched */
+body.live-on #plFloatBtn,body.live-on #plPanel{display:none!important}
+.live-gh{display:flex;align-items:baseline;gap:10px;margin:16px 0 8px}.live-gh h3{font-size:15px;color:#fff;margin:0}.live-gh h3 span{color:#7d7d8a;font-weight:400;font-size:12px}
+.live-gh small{margin-left:auto;color:#6f6f7c;font-size:11.5px}
+.live-all{background:transparent;border:1px solid #3a3a48;color:#E0955A;border-radius:999px;padding:4px 12px;font-size:13px;cursor:pointer;white-space:nowrap}
+.live-all span{color:#8b8b97;font-size:11px}.live-all .fl{font-style:normal}.live-all:hover{border-color:#C97B3D}
+.live-sheet{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center}
+.live-sheet[hidden]{display:none}
+.live-sheet-bg{position:absolute;inset:0;background:rgba(0,0,0,.55)}
+.live-sheet-box{position:relative;background:#12121a;color:#eee;width:min(560px,92vw);max-height:80vh;border-radius:14px;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.5);border:1px solid #2a2a36}
+.live-sheet-h{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid #25252f}
+.live-sheet-h b{font-size:16px;display:block}.live-sheet-h small{color:#8b8b97;font-size:12px}
+.live-sheet-h button{margin-left:auto;background:#22222d;border:0;color:#ddd;width:34px;height:34px;border-radius:50%;font-size:15px;cursor:pointer}
+.live-sheet-list{list-style:none;margin:0;padding:6px 8px 12px;overflow-y:auto}
+.live-sheet-list li{display:grid;grid-template-columns:96px 1fr auto;gap:10px;align-items:center;padding:9px 8px;border-radius:8px}
+.live-sheet-list li+li{border-top:1px solid #1e1e28}
+.live-sheet-list .st{font:12.5px ui-monospace,Consolas,monospace;color:#8b8b97}
+.live-sheet-list .tt{min-width:0}.live-sheet-list .tt div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+.live-sheet-list .tt small{color:#7d7d8a;font-size:12px}
+.live-sheet-list .du{font:12px ui-monospace,Consolas,monospace;color:#6f6f7c}
+.live-sheet-list li[data-i]{cursor:pointer}.live-sheet-list li[data-i]:hover{background:#1c1c26}
+.live-sheet-list .du i{font-style:normal;color:#C97B3D;margin-right:8px;font-size:11px}
+.live-sheet-list li.now{background:rgba(201,123,61,.14)}
+.live-sheet-list li.now .st{color:#E0955A}
+.live-sheet-list li.now .tt div::before{content:"现在 ";color:#fff;background:#e5352a;font-size:11px;padding:1px 5px;border-radius:3px;margin-right:6px}
+.live-sheet-list li.past{opacity:.45}
+.live-sheet-list li.loop{display:block;text-align:center;color:#6f6f7c;font-size:12px;padding:6px}
+.live-strip{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr 1fr;gap:8px}
+.ls{background:#17171f;border:1px solid #25252f;border-radius:8px;padding:9px 11px;min-width:0}
+.ls{cursor:pointer}.ls:hover{border-color:#3a3a48}
+.ls.now{border-color:rgba(201,123,61,.55);background:#1b1913}
+.lw{font:12px ui-monospace,Consolas,monospace;color:#8b8b97}
+.lw em{font:600 11px system-ui,sans-serif;font-style:normal;padding:1px 6px;border-radius:3px;background:#2a2a35;color:#bbb;margin-left:4px}
+.lw em.now{background:#e5352a;color:#fff}
+.lt{font-weight:600;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+.lm{font-size:12px;color:#8b8b97}
+.lb{height:3px;background:#2a2a35;border-radius:2px;margin-top:7px;overflow:hidden}.lb i{display:block;height:100%;background:#C97B3D}
+.live-note{font-size:12.5px;color:#8b8b97;margin:12px 0 0}.live-note span{color:#5e5e6c;margin-left:4px}
+@media(max-width:768px){
+  .live-wrap{border-radius:0;margin:0 -15px 18px;padding:14px 0 14px}
+  .live-head{padding:0 14px;gap:10px}.live-subs{padding:0 14px 10px;scrollbar-width:none}.live-chs{margin-left:0;width:100%}
+  .live-stage{border-radius:0}
+  .live-tl{top:8px;left:8px}.live-badge{font-size:10.5px;padding:3px 7px}.live-badge .clk{font-size:10.5px}
+  .live-bug{top:8px;right:10px}.live-bug .b1{font-size:15px}.live-bug .b2{font-size:8.5px}
+  .live-l3{bottom:12px;max-width:94%}.live-l3 .t{font-size:14.5px}.live-l3 .m{font-size:11px}.live-l3 .tag{font-size:11px;padding:0 8px}
+  .live-next{display:none}
+  .live-sound{font-size:14px;padding:9px 16px;top:42%}.live-sound span{display:none}
+  .live-bar{gap:5px;padding:8px}.live-bar button{padding:7px 10px}
+  .live-bar button span{font-size:12.5px}.live-bar .back span,#liveFs span{display:none}
+  .live-gh,.live-strip,.live-note{padding:0 14px}
+  .live-gh{flex-wrap:wrap}.live-all{order:3;width:100%;margin-top:6px;padding:8px}
+  .live-sheet{align-items:flex-end}
+  .live-sheet-box{width:100vw;max-height:78vh;border-radius:16px 16px 0 0;border-left:0;border-right:0;border-bottom:0}
+  .live-sheet-list li{grid-template-columns:78px 1fr auto}
+  .live-strip{grid-template-columns:1fr 1fr}.ls.now{grid-column:1/-1}.ls:nth-child(n+4){display:none}
+}
+</style>
 </head>
 <body>
 <div id="cf-migration-banner" style="display:none;background:#1d4ed8;color:#fff;text-align:center;padding:8px 40px 8px 16px;font-size:13px;position:relative;z-index:9999">
@@ -1630,19 +1966,17 @@ if (location.hostname.includes('github.io') && !localStorage.getItem('cfBannerDi
         <div class="hero-content">
             <h1 class="hero-title">Xiao Zhan <em>YouTube Hub</em></h1>
             <p class="hero-zh">肖战作品 YouTube 聚合站</p>
-            <button type="button" class="hero-play" id="hero-play" hidden>▶ 观看「光影足迹」<span> · Watch the reel</span></button>
+            <div class="hero-actions">
+                <button type="button" class="hero-play" id="hero-play" hidden>▶ 观看「光影足迹」<span> · Watch the reel</span></button>
+                <div class="hero-mode"><div class="mode-sw " role="tablist"><button class="mode-link" data-mode="live"><span class="ml-zh"><i class="nl-dot"></i>直播</span><span class="ml-en">Live</span></button><button class="mode-link" data-mode="vod"><span class="ml-zh">点播</span><span class="ml-en">On demand</span></button></div><div class="hero-mode-hint" id="heroModeHint"></div></div>
+            </div>
         </div>
     </header>
     
     <!-- NAVIGATION - Stays exactly the same -->
     <nav class="main-nav">
-        <div class="container nav-container">
-            <ul class="nav-list">
-                <li class="nav-item"><a href="#all-dramas" class="nav-link active" data-tab="all-dramas">TV Dramas<br>剧集</a></li>
-                <li class="nav-item"><a href="#performances" class="nav-link" data-tab="performances">Music<br>音乐</a></li>
-                <li class="nav-item"><a href="#variety" class="nav-link" data-tab="variety">Variety Shows<br>综艺</a></li>
-            </ul>
-        </div>
+        <div class="nav-container"></div><!-- old tab list replaced by the category row (js/modes.js); kept because init code looks it up -->
+        <div class="cat-row" id="catRow"></div>
     </nav>
     
     <!-- MAIN CONTENT -->
@@ -1654,13 +1988,53 @@ if (location.hostname.includes('github.io') && !localStorage.getItem('cfBannerDi
         </div>
         <div id="search-results-count" class="search-results-count"></div>
 
-        <div class="container"><div id="featured-slot"></div></div>
 
         <div class="container">
             <div class="tab-container">
                 
                 <!-- TAB 1: TV DRAMAS -->
-                <div id="all-dramas" class="tab-content active">
+                <!-- TAB 0: 📺 直播 -->
+                <div id="live" class="tab-content">
+                  <div class="live-wrap">
+                    <div class="ls-wrap" id="liveSubsWrap" hidden>
+                      <div class="ls-row">
+                        <button class="live-subch ls-all" id="liveSubAll" aria-expanded="false">全部 <span>All</span> <i class="ls-caret">▾</i></button>
+                        <button class="ls-ar" id="liveSubL" aria-label="向左 Scroll left">‹</button>
+                        <div class="ls-vp"><nav class="live-subs" id="liveSubs"></nav><i class="ls-fl"></i><i class="ls-fr"></i></div>
+                        <button class="ls-ar" id="liveSubR" aria-label="向右 Scroll right">›</button>
+                      </div>
+                      <div class="ls-grid" id="liveSubGrid" hidden></div>
+                    </div>
+                    <div class="live-head">
+                      <div><div class="live-kicker"><span class="live-badge" id="liveBadgeTop" title="回到直播 Back to live"><i></i><b class="on">直播 LIVE</b><b class="lag"></b><span class="clk"></span><b class="go">· 回到直播 ↺</b></span></div><div class="live-sub">像看电视一样：大家同一时间看到同一段 <span>Everyone sees the same moment</span></div></div>
+                      <nav class="live-chs" id="liveChs"></nav>
+                      <div class="live-ctl" id="liveCtl"></div>
+                      <div class="live-mini"><div class="mini-next" id="liveMini" title="完整节目单"></div><button class="live-all" id="liveAllBtn">☰ <i class="fl">完整</i>节目单 <span>Full list</span></button></div>
+                    </div>
+                    <div class="live-stage" id="liveStage">
+                      <div class="live-box"><div id="livePlayer"></div><div class="live-shield" id="liveShield"></div>
+                        <div class="live-ov live-tl"><span class="live-badge"><i></i><b class="on">直播 LIVE</b><b class="lag"></b><span class="clk"></span></span></div>
+                        <div class="live-ov live-bug"><div class="b1">XZ<em>YT</em></div><div class="b2" id="liveBugCh"></div></div>
+                        <div class="live-ov live-l3" id="liveL3"><div class="tag">正在播出</div><div class="body"><div class="t" id="liveL3t"></div><div class="m" id="liveL3m"></div></div></div>
+                        <div class="live-ov live-prog"><i id="liveProg"></i></div>
+                        <button class="live-curtain" id="liveCurtain" hidden><b>⏸ 已暂停</b><span>点按继续 · Tap to resume</span></button>
+                        <button class="live-sound" id="liveSound">🔇 点按开启声音<span> · Tap for sound</span></button>
+                      </div>
+                      <div class="live-bar">
+                        <button id="liveMute"></button><button id="livePause"></button>
+                        <button id="liveBack" class="back" hidden>● 回到直播<span>Back to live</span></button>
+                        <span class="sp"></span>
+                        <button id="liveLand" class="land">⟳<span>横屏</span></button><button id="liveFs" class="fs">⛶<span>全屏</span></button>
+                      </div>
+                    </div>
+                    <div class="live-sheet" id="liveSheet" hidden><div class="live-sheet-bg" id="liveSheetBg"></div>
+                      <div class="live-sheet-box"><div class="live-sheet-h"><div><b id="liveSheetT"></b><small id="liveSheetS"></small></div><button id="liveSheetX" aria-label="关闭">✕</button></div>
+                      <ol class="live-sheet-list" id="liveSheetList"></ol></div></div>
+                    <p class="live-note">想从头看、拖进度？切换到「点播」，或在完整节目单里点一段。<span>To start from the beginning or seek, switch to On demand, or tap a video in the full list.</span></p>
+                  </div>
+                </div>
+
+                <div id="all-dramas" class="tab-content">
                     <!-- Drama cards will be dynamically inserted here -->
                     <div id="drama-cards-container" class="drama-cards">
                         <!-- Loaded from dramas.json -->
@@ -1777,6 +2151,8 @@ if (location.hostname.includes('github.io') && !localStorage.getItem('cfBannerDi
     <!-- Load external JS files -->
     <script src="js/render.js"></script>
     <script src="js/data-loader.js"></script>
+    <script src="js/live.js"></script>
+    <script src="js/modes.js"></script>
     <script src="https://www.youtube.com/iframe_api"></script>
 
     <!-- ALL YOUR EXISTING JAVASCRIPT - Keep everything -->
@@ -1804,6 +2180,7 @@ if (location.hostname.includes('github.io') && !localStorage.getItem('cfBannerDi
 
     // Tab Navigation
     function initializeTabNavigation() {
+        if (window.xzModesInit) { window.xzModesInit(); return; }   // 直播 / 点播 modes (js/modes.js)
         const navLinks = document.querySelectorAll('.nav-link');
         const tabContents = document.querySelectorAll('.tab-content');
         const navContainer = document.querySelector('.nav-container');
@@ -1945,10 +2322,7 @@ if (location.hostname.includes('github.io') && !localStorage.getItem('cfBannerDi
             }
             
             if (bestTab && maxMatches > 0) {
-                document.querySelectorAll('.nav-link').forEach(item => item.classList.remove('active'));
-                document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
-                document.querySelector(`.nav-link[data-tab="${bestTab}"]`).classList.add('active');
-                document.getElementById(bestTab).classList.add('active');
+                window.xzShowTab(bestTab);
             }
             
             searchResultsCount.textContent = `Found ${matchCount} result${matchCount !== 1 ? 's' : ''}`;
@@ -2117,6 +2491,7 @@ if (location.hostname.includes('github.io') && !localStorage.getItem('cfBannerDi
 
     // Called by the YouTube IFrame API script once it's ready (global callback it looks for by name)
     function onYouTubeIframeAPIReady() {
+        if (window.__liveYtReady) window.__liveYtReady();
         if (_ytPendingLoad) { var info = _ytPendingLoad; _ytPendingLoad = null; _vmLoadYt(info); }
     }
 
@@ -2591,26 +2966,7 @@ if (location.hostname.includes('github.io') && !localStorage.getItem('cfBannerDi
                 hbtn.hidden = false;
                 hbtn.onclick = function () { openFeatured(hdata); };
             }
-            var f = cfg && cfg.featured;
-            if (!f || !f.video || !(f.showOn && f.showOn.xzyt)) return;
-            var yt = ((f.links || []).filter(function (l) { return l && /youtu\.?be/.test(l.url || ''); })[0] || {}).url || '';
-            var data = { title: [f.titleEn, f.titleZh].filter(Boolean).join(' · '), ytUrl: yt, r2Url: f.video, fallbackToR2: true };
-            var slot = document.getElementById('featured-slot');
-            slot.innerHTML = '<div class="featured-card">' +
-                '<div class="fc-media" role="button" tabindex="0" aria-label="Play"><img src="' + esc(f.poster) + '" alt="' + esc(data.title) + '" loading="lazy"></div>' +
-                '<div class="fc-body">' +
-                  '<div class="fc-kicker">Featured · ' + esc(f.occasion || '精选') + '</div>' +
-                  '<h3 class="fc-title">' + esc(f.titleEn || f.titleZh) + '</h3>' +
-                  '<p class="fc-zh">' + esc([f.titleEn ? f.titleZh : '', f.sub].filter(Boolean).join('  ')) + '</p>' +
-                  '<p class="fc-desc">' + esc(f.desc) + '</p>' +
-                  '<div class="fc-actions"><button type="button" class="fc-play">▶ 播放 Play</button>' +
-                    '<button type="button" class="fc-pl-btn" data-plid="' + esc(plId(data)) + '"></button></div>' +
-                '</div></div>';
-            var media = slot.querySelector('.fc-media');
-            media.onclick = slot.querySelector('.fc-play').onclick = function () { openFeatured(data); };
-            slot.querySelector('.fc-pl-btn').onclick = function () { plToggle(data); };
-            plSyncAllCards();   // sets the button's label/state (render.js keeps it in sync after every playlist change)
-            media.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openFeatured(data); } };
+            // the Featured card (cfg.featured) is no longer shown on XZYT; featured.json is shared, left as it is
         })
         .catch(function () {});
 })();
