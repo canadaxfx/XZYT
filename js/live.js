@@ -193,6 +193,16 @@
     b.innerHTML = on ? '✕<span>退出全屏</span>' : '⛶<span>全屏</span>';
     b.title = on ? '退出全屏 Exit full screen' : '全屏 Full screen';
   }
+  /* YouTube ↗: open what is on now in YouTube, at the current moment; pause here so it doesn't play twice */
+  function openYt() {
+    if (!curId) return;
+    var t = ready && player.getCurrentTime ? player.getCurrentTime() || 0 : 0;
+    if (!t && !behind) t = onAir(Date.now()).offset;   // player not started yet: the live moment
+    t = Math.floor(t);
+    if (isFs()) exitFs();
+    if (ready && !paused) togglePause();
+    window.open('https://www.youtube.com/watch?v=' + curId + (t ? '&t=' + t + 's' : ''), '_blank', 'noopener');
+  }
   function fullscreen() { if (isFs()) exitFs(); else enterFs(false); }
   function landscape() { if (isFs()) setLand(!landOn); }
   function showL3(it) {
@@ -247,7 +257,6 @@
   function tick() {
     if (!list().length) return;
     var now = Date.now();
-    var clk = bj(now, true); document.querySelectorAll('.live-badge .clk').forEach(function (c) { c.textContent = clk; });
     var up = upcoming(5, now);
     if (!behind) {
       $('liveProg').style.width = ((now - up[0].start) / (up[0].end - up[0].start) * 100) + '%';
@@ -341,6 +350,7 @@
     $('liveBack').onclick = goLive;
     $('liveFs').onclick = fullscreen;
     $('liveLand').onclick = landscape;
+    $('liveYt').onclick = openYt;
     $('liveSubs').onclick = function (e) { var b = e.target.closest('[data-s]'); if (b) pickSub(b.dataset.s); };
     $('liveSubGrid').onclick = function (e) { var b = e.target.closest('[data-s]'); if (b) pickSub(b.dataset.s); };
     $('liveSubAll').onclick = function () { showGrid($('liveSubGrid').hidden); };

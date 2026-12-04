@@ -1563,6 +1563,9 @@ body.live-on .live-wrap{margin-top:0;padding-top:12px}
 .live-stage{max-width:max(480px,calc((100vh - 430px) * 16 / 9));margin:0 auto}
 /* desktop: controls in a narrow column beside the video (saves the bar's height) */
 .live-bar .land{display:none}
+/* YouTube ↗: red YouTube-style mark so it reads without words */
+.live-bar .yt-i{display:inline-block;width:18px;height:13px;border-radius:4px;background:#ff0033;position:relative;flex:none}
+.live-bar .yt-i:after{content:"";position:absolute;left:7px;top:3.5px;border-left:6px solid #fff;border-top:3px solid transparent;border-bottom:3px solid transparent}
 /* desktop: the control buttons sit in the row right above the video (moved there by live.js);
    phones and full screen keep them with the video */
 .live-ctl{display:none}
@@ -1725,7 +1728,6 @@ body.live-on .live-wrap{margin-top:0;padding-top:12px}
 .live-tl{top:12px;left:12px}
 .live-badge{display:inline-flex;align-items:center;gap:7px;background:#e5352a;color:#fff;font-size:12px;font-weight:700;padding:4px 9px;border-radius:4px;letter-spacing:.06em}
 .live-badge i{width:7px;height:7px;border-radius:50%;background:#fff;animation:lvp 1.4s infinite}
-.live-badge .clk{font:500 12px ui-monospace,Consolas,monospace;opacity:.9}
 /* LIVE badge sits on the channel title line; inside the video only in full screen */
 .live-kicker{display:flex;align-items:center;gap:10px}.live-kicker .live-badge{letter-spacing:.06em;text-transform:none}
 .live-tl{display:none!important}
@@ -1748,6 +1750,9 @@ body.live-on .live-wrap{margin-top:0;padding-top:12px}
  .live-stage.is-fs:not(.rot) .live-head .live-mini{display:none}
  .live-stage.is-fs:not(.rot) .live-ctl .live-bar button:not(.land) span{display:none!important}
  .live-stage.is-fs:not(.rot) .live-ctl #liveFs span{display:none!important}
+ /* room for 5 buttons on a narrow phone: no clock in the badge, tighter buttons */
+ .live-stage.is-fs:not(.rot) .live-ctl .live-bar{gap:4px}
+ .live-stage.is-fs:not(.rot) .live-ctl .live-bar button{padding:7px 9px}
  .live-stage.is-fs .live-badge{white-space:nowrap}
 }
 /* 横屏 / 竖屏 only inside full screen, only on touch phones */
@@ -1825,7 +1830,7 @@ body.live-on #plFloatBtn,body.live-on #plPanel{display:none!important}
   .live-wrap{border-radius:0;margin:0 -15px 18px;padding:14px 0 14px}
   .live-head{padding:0 14px;gap:10px}.live-subs{padding:0 14px 10px;scrollbar-width:none}.live-chs{margin-left:0;width:100%}
   .live-stage{border-radius:0}
-  .live-tl{top:8px;left:8px}.live-badge{font-size:10.5px;padding:3px 7px}.live-badge .clk{font-size:10.5px}
+  .live-tl{top:8px;left:8px}.live-badge{font-size:10.5px;padding:3px 7px}
   .live-bug{top:8px;right:10px}.live-bug .b1{font-size:15px}.live-bug .b2{font-size:8.5px}
   .live-l3{bottom:12px;max-width:94%}.live-l3 .t{font-size:14.5px}.live-l3 .m{font-size:11px}.live-l3 .tag{font-size:11px;padding:0 8px}
   .live-next{display:none}
@@ -2006,14 +2011,14 @@ if (location.hostname.includes('github.io') && !localStorage.getItem('cfBannerDi
                       <div class="ls-grid" id="liveSubGrid" hidden></div>
                     </div>
                     <div class="live-head">
-                      <div><div class="live-kicker"><span class="live-badge" id="liveBadgeTop" title="回到直播 Back to live"><i></i><b class="on">直播 LIVE</b><b class="lag"></b><span class="clk"></span><b class="go">· 回到直播 ↺</b></span></div><div class="live-sub">像看电视一样：大家同一时间看到同一段 <span>Everyone sees the same moment</span></div></div>
+                      <div><div class="live-kicker"><span class="live-badge" id="liveBadgeTop" title="回到直播 Back to live"><i></i><b class="on">直播 LIVE</b><b class="lag"></b><b class="go">· 回到直播 ↺</b></span></div><div class="live-sub">像看电视一样：大家同一时间看到同一段 <span>Everyone sees the same moment</span></div></div>
                       <nav class="live-chs" id="liveChs"></nav>
                       <div class="live-ctl" id="liveCtl"></div>
                       <div class="live-mini"><div class="mini-next" id="liveMini" title="完整节目单"></div><button class="live-all" id="liveAllBtn">☰ <i class="fl">完整</i>节目单 <span>Full list</span></button></div>
                     </div>
                     <div class="live-stage" id="liveStage">
                       <div class="live-box"><div id="livePlayer"></div><div class="live-shield" id="liveShield"></div>
-                        <div class="live-ov live-tl"><span class="live-badge"><i></i><b class="on">直播 LIVE</b><b class="lag"></b><span class="clk"></span></span></div>
+                        <div class="live-ov live-tl"><span class="live-badge"><i></i><b class="on">直播 LIVE</b><b class="lag"></b></span></div>
                         <div class="live-ov live-bug"><div class="b1">XZ<em>YT</em></div><div class="b2" id="liveBugCh"></div></div>
                         <div class="live-ov live-l3" id="liveL3"><div class="tag">正在播出</div><div class="body"><div class="t" id="liveL3t"></div><div class="m" id="liveL3m"></div></div></div>
                         <div class="live-ov live-prog"><i id="liveProg"></i></div>
@@ -2021,6 +2026,7 @@ if (location.hostname.includes('github.io') && !localStorage.getItem('cfBannerDi
                         <button class="live-sound" id="liveSound">🔇 点按开启声音<span> · Tap for sound</span></button>
                       </div>
                       <div class="live-bar">
+                        <button id="liveYt" class="yt" title="在 YouTube 打开（从当前位置） Open on YouTube"><i class="yt-i"></i><span>YouTube ↗</span></button>
                         <button id="liveMute"></button><button id="livePause"></button>
                         <button id="liveBack" class="back" hidden>● 回到直播<span>Back to live</span></button>
                         <span class="sp"></span>
