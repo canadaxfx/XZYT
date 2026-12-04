@@ -88,7 +88,7 @@
     showL3(it);
   }
   function goLive() {
-    behind = false; paused = false;
+    behind = false; paused = false; ytAway = false;
     var L = list(); if (!L.length) return paint();
     var a = onAir(Date.now());
     // the video on air would not play here: show the next one that does, from its start
@@ -127,7 +127,7 @@
   }
   function togglePause() {
     if (!ready) return;
-    if (paused) { player.playVideo(); paused = false; }
+    if (paused) { player.playVideo(); paused = false; ytAway = false; }
     else { player.pauseVideo(); paused = true; behind = true; }
     paint();
   }
@@ -194,6 +194,7 @@
     b.title = on ? '退出全屏 Exit full screen' : '全屏 Full screen';
   }
   /* YouTube ↗: open what is on now in YouTube, at the current moment; pause here so it doesn't play twice */
+  var ytAway = false;   // left for YouTube ↗ → coming back rejoins live (a normal ⏸ pause still resumes in place)
   function openYt() {
     if (!curId) return;
     var t = ready && player.getCurrentTime ? player.getCurrentTime() || 0 : 0;
@@ -201,6 +202,7 @@
     t = Math.floor(t);
     if (isFs()) exitFs();
     if (ready && !paused) togglePause();
+    ytAway = true;
     window.open('https://www.youtube.com/watch?v=' + curId + (t ? '&t=' + t + 's' : ''), '_blank', 'noopener');
   }
   function fullscreen() { if (isFs()) exitFs(); else enterFs(false); }
@@ -368,7 +370,8 @@
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && fake) fakeFs(false); });
     $('liveShield').onclick = function () { if (muted) toggleMute(); };
     $('liveCurtain').onclick = togglePause;
-    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && visible && !behind && ready) goLive(); });
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && visible && ready && (!behind || ytAway)) goLive(); });
+    window.addEventListener('focus', function () { if (ytAway && visible && ready) goLive(); });
     // the YouTube script can finish before the page defines onYouTubeIframeAPIReady (then that is never called)
     if (window.YT && YT.Player) window.__liveYtReady();
     paint(); setInterval(tick, 1000);
