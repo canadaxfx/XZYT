@@ -34,7 +34,7 @@
 
   window.xzModesInit = function () {
     var row = document.getElementById('catRow');
-    row.innerHTML = '<div class="mode-sw bar-mode"><button class="mode-link" data-mode="live"><span class="ml-zh"><i class="nl-dot"></i>直播</span><span class="ml-en">Live</span></button><button class="mode-link" data-mode="vod"><span class="ml-zh">点播</span><span class="ml-en">On demand</span></button></div><div class="cat-label">XZ 轮播频道<span>Channels</span></div><div class="cat-btns">' + CAT.map(function (c) {
+    row.innerHTML = '<div class="mode-sw bar-mode"><button class="mode-link" data-mode="live"><span class="ml-zh"><i class="nl-dot"></i>直播</span><span class="ml-en">Live</span></button><button class="mode-link" data-mode="vod"><span class="ml-zh">点播</span><span class="ml-en">On demand</span></button></div><div class="cat-label">XZ 直播台<span>Channels</span></div><div class="cat-btns">' + CAT.map(function (c) {
       return '<button class="cat-btn" data-k="' + c.key + '"><b>' + c.zh + ' <span>' + c.en + '</span></b><small>' + c.hint + '</small></button>';
     }).join('') + '</div>';
     row.addEventListener('click', function (e) {
