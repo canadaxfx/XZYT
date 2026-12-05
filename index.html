@@ -1542,6 +1542,10 @@ body.live-on .cat-lead b{color:#ff5a4f}
 .mode-sw .mode-link.active .nl-dot{background:#fff}
 .mode-sw .nl-dot{margin:0!important}
 .hero-mode-hint{font-size:13px;color:#cfcfd6;margin-top:6px;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+/* Beijing-time clock above the switch (phone: floats above it so the header doesn't grow) */
+.hero-clock{font:600 12px/1 ui-monospace,Consolas,monospace;letter-spacing:.06em;color:#e6e6ec;text-shadow:0 1px 3px rgba(0,0,0,.9);margin-bottom:6px;padding-right:12px}
+.hero-clock:empty{display:none}
+@media(max-width:768px){body .hero-actions .hero-mode{position:relative;bottom:auto;right:auto}.hero-clock{position:absolute;right:0;bottom:100%;font-size:11px;white-space:nowrap}}
 .cat-row{flex-direction:row!important;justify-content:center;align-items:center;gap:14px!important;padding:4px 16px!important;border-top:0!important}
 .cat-lead{display:none!important}
 .bar-mode{display:none}
@@ -1981,7 +1985,21 @@ if (location.hostname.includes('github.io') && !localStorage.getItem('cfBannerDi
             <p class="hero-zh">肖战作品 YouTube 聚合站</p>
             <div class="hero-actions">
                 <button type="button" class="hero-play" id="hero-play" hidden>▶ 观看「光影足迹」<span> · Watch the reel</span></button>
-                <div class="hero-mode"><div class="mode-sw " role="tablist"><button class="mode-link" data-mode="live"><span class="ml-zh"><i class="nl-dot"></i>直播</span><span class="ml-en">Live</span></button><button class="mode-link" data-mode="vod"><span class="ml-zh">点播</span><span class="ml-en">On demand</span></button></div><div class="hero-mode-hint" id="heroModeHint"></div></div>
+                <div class="hero-mode"><div class="hero-clock" id="heroClock" title="Beijing Time 北京时间"></div><div class="mode-sw " role="tablist"><button class="mode-link" data-mode="live"><span class="ml-zh"><i class="nl-dot"></i>直播</span><span class="ml-en">Live</span></button><button class="mode-link" data-mode="vod"><span class="ml-zh">点播</span><span class="ml-en">On demand</span></button></div><div class="hero-mode-hint" id="heroModeHint"></div></div>
+                <script>
+                /* small Beijing-time clock above the 直播 / 点播 switch: the device clock (internet-synced) shown in Asia/Shanghai */
+                (function () {
+                    var el = document.getElementById('heroClock'); if (!el) return;
+                    var f; try { f = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Shanghai', hour: '2-digit', minute: '2-digit', hour12: false }); } catch (e) {}
+                    function bjt() {
+                        if (f) return f.format(new Date());
+                        var d = new Date(Date.now() + 8 * 3600e3);   // fallback: UTC+8 by hand
+                        return ('0' + d.getUTCHours()).slice(-2) + ':' + ('0' + d.getUTCMinutes()).slice(-2);
+                    }
+                    function tick() { el.textContent = bjt() + ' BJT'; setTimeout(tick, 60000 - Date.now() % 60000 + 50); }
+                    tick();
+                })();
+                </script>
             </div>
         </div>
     </header>
