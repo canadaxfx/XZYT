@@ -607,6 +607,14 @@ display:inline
 .vm-dialog:fullscreen .vm-player{flex:1;padding-bottom:0;height:auto;min-height:0}
 .vm-dialog:-webkit-full-screen{width:100vw;height:100vh;max-width:100vw;max-height:100vh;border-radius:0}
 .vm-dialog:-webkit-full-screen .vm-player{flex:1;padding-bottom:0;height:auto;min-height:0}
+/* ⟲ 横屏 / 竖屏 (touch phones only, next to ⛶): Android locks the screen sideways in full screen; phones without
+   full screen for the dialog (iPhone) fill the page and turn the player 90° with CSS (.vm-fake.vm-rot) */
+.vm-land-btn{display:none;background:none;border:1px solid #444;border-radius:999px;color:#ccc;font-size:.75rem;cursor:pointer;line-height:1;padding:4px 9px;flex-shrink:0;white-space:nowrap}
+@media (pointer:coarse){.vm-land-btn{display:inline-block}}
+.vm-overlay.vm-fake-on{z-index:100001}   /* above the floating Play button while sideways */
+.vm-dialog.vm-fake{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none;border-radius:0}
+.vm-dialog.vm-fake .vm-player{flex:1;padding-bottom:0;height:auto;min-height:0}
+.vm-dialog.vm-fake.vm-rot{inset:auto;left:50%;top:50%;width:100vh;width:100dvh;height:100vw;transform:translate(-50%,-50%) rotate(90deg)}
 /* "Up Next" queue panel — shows the ACTIVE _vmQueue (what Play All / Play from / a drama
    started), not the saved personal playlist. Lives inside .vm-dialog so it also paints in
    the fullscreen top layer. Works the same windowed or fullscreen. */
@@ -2106,6 +2114,7 @@ if (location.hostname.includes('github.io') && !localStorage.getItem('cfBannerDi
             <div class="vm-header">
                 <span id="vmTitle" class="vm-title"></span>
                 <button class="vm-fs-btn" id="vmFsBtn" onclick="_vmToggleFullscreen()" title="Fullscreen 全屏" aria-label="Fullscreen">⛶</button>
+                <button class="vm-land-btn" id="vmLandBtn" onclick="_vmToggleLand()" title="横屏 Landscape">⟲ 横屏</button>
                 <button class="vm-close" onclick="closeVideoModal()" aria-label="Close">&times;</button>
             </div>
             <div id="vmPlayer" class="vm-player"></div>
@@ -2702,6 +2711,7 @@ if (location.hostname.includes('github.io') && !localStorage.getItem('cfBannerDi
         _vmRecordCurrent();   // remember where we stopped before tearing the player down
         _vmStopProgTimer();
         _vmHideResume();
+        _vmLandReset();
         if (document.fullscreenElement || document.webkitFullscreenElement) {
             (document.exitFullscreen || document.webkitExitFullscreen || function () {}).call(document);
         }
@@ -2752,6 +2762,40 @@ if (location.hostname.includes('github.io') && !localStorage.getItem('cfBannerDi
         btn.textContent = isFs ? '⤡' : '⛶';
         btn.title = isFs ? 'Exit fullscreen 退出全屏' : 'Fullscreen 全屏';
     }
+    // ⟲ 横屏 / 竖屏 — same idea as XZ Tour / the 直播 player. Tap: go full screen and lock the screen sideways
+    // (Android). Where the dialog can't go full screen or the lock is refused (iPhone), fill the page and turn
+    // the player 90° with CSS. Tap again (竖屏): back to upright, and out of the page-fill if we made one.
+    var _vmLand = null;   // 'lock' | 'css' | null
+    function _vmLandLabel() {
+        var b = document.getElementById('vmLandBtn'); if (!b) return;
+        b.textContent = _vmLand ? '⟲ 竖屏' : '⟲ 横屏';
+        b.title = _vmLand ? '竖屏 Portrait' : '横屏 Landscape';
+    }
+    function _vmLandReset() {
+        var d = document.querySelector('#videoModal .vm-dialog');
+        if (_vmLand === 'lock') { try { screen.orientation.unlock(); } catch (e) {} }
+        if (d) d.classList.remove('vm-fake', 'vm-rot');
+        document.getElementById('videoModal').classList.remove('vm-fake-on');
+        _vmLand = null; _vmLandLabel();
+    }
+    function _vmToggleLand() {
+        var d = document.querySelector('#videoModal .vm-dialog'); if (!d) return;
+        if (_vmLand) { _vmLandReset(); return; }
+        var css = function () { if (document.fullscreenElement || document.webkitFullscreenElement) return; d.classList.add('vm-fake', 'vm-rot'); document.getElementById('videoModal').classList.add('vm-fake-on'); _vmLand = 'css'; _vmLandLabel(); };
+        var lock = function () {
+            if (!(screen.orientation && screen.orientation.lock)) return css();
+            screen.orientation.lock('landscape').then(function () { _vmLand = 'lock'; _vmLandLabel(); }, function () {
+                // full screen but the lock is refused: leave full screen and turn the player with CSS instead
+                var ex = document.exitFullscreen || document.webkitExitFullscreen;
+                if (ex) Promise.resolve(ex.call(document)).then(css, css); else css();
+            });
+        };
+        if (document.fullscreenElement || document.webkitFullscreenElement) return lock();
+        var req = d.requestFullscreen || d.webkitRequestFullscreen;
+        if (!req) return css();
+        Promise.resolve(req.call(d)).then(lock, css);
+    }
+    document.addEventListener('fullscreenchange', function () { if (_vmLand === 'lock' && !(document.fullscreenElement || document.webkitFullscreenElement)) _vmLandReset(); });
     document.addEventListener('fullscreenchange', _vmSyncFsBtn);
     document.addEventListener('webkitfullscreenchange', _vmSyncFsBtn);
 
