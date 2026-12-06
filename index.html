@@ -1788,6 +1788,10 @@ body.live-on .live-wrap{margin-top:0;padding-top:12px}
 .live-stage.is-fs .live-ctl{display:flex!important;grid-column:3;grid-row:1;justify-self:end}
 .live-stage.is-fs .live-ctl .live-bar{background:none;border:0;padding:0;gap:6px;flex-wrap:nowrap}
 .live-stage.is-fs .live-ctl .live-bar .sp,.live-stage.is-fs .live-ctl .live-bar .back{display:none!important}
+/* full screen on a phone held sideways / turned with 横屏 (and other screens under ~1000 px wide): 正在 box left,
+   LIVE exactly in the middle (two equal sides), buttons right — YouTube / sound / pause as icons so they fit their half */
+.live-stage.is-fs .live-head{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important}
+@media(max-width:1000px){.live-stage.is-fs .live-ctl .live-bar #liveYt span,.live-stage.is-fs .live-ctl .live-bar #liveMute span,.live-stage.is-fs .live-ctl .live-bar #livePause span{display:none!important}}
 /* phone, under the video: buttons grouped on the right; 回到直播 sits right after ▶ 继续 */
 .live-stage>.live-bar{justify-content:flex-end}
 .live-stage>.live-bar .sp{display:none}
