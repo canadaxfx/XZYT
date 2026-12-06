@@ -15,8 +15,8 @@
   /* ---------- loops from data/*.json ---------- */
   var YTID = /(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/;
   var NAME_FIX = { '陈情令精华版 前30集': '陈情令', '哦！我的皇帝陛下 第二季': '皇帝陛下 2', '哦！我的皇帝陛下 第一季': '皇帝陛下 1', '余生，请多指教': '余生请多指教' };
-  var SUB_NAMES = { allstage: '舞台', mv: 'MV', variety: '综艺', voice: '配音', sinainterview: '访谈' };
-  var SUB_ORDER = { sinainterview: 1, variety: 2, voice: 3 };   // 直播 tab order (综艺 channel: 访谈 · 综艺 · 配音); others keep the data order
+  var SUB_NAMES = { allstage: '舞台', mv: 'MV', variety: '节目', voice: '配音', sinainterview: '访谈' };
+  var SUB_ORDER = { sinainterview: 1, variety: 2, voice: 3 };   // 直播 tab order (综艺 channel: 访谈 · 节目 · 配音); others keep the data order
   var CJK = /[一-鿿]/;
   function ytId(url) { url = url || ''; if (!/youtube\.com|youtu\.be/.test(url)) return null; var m = YTID.exec(url); return m ? m[1] : null; }
   function txt(t) { var d = document.createElement('div'); d.innerHTML = t || ''; return d.textContent.replace(/\s+/g, ' ').trim(); }

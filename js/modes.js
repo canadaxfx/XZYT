@@ -5,7 +5,7 @@
   var CAT = [
     { key: 'drama',   tab: 'all-dramas',   zh: '剧集', en: 'Dramas',  hint: '正片 · 花絮 · 专访' },
     { key: 'music',   tab: 'performances', zh: '音乐', en: 'Music',   hint: '舞台 · MV' },
-    { key: 'variety', tab: 'variety',      zh: '综艺', en: 'Variety', hint: '综艺 · 访谈 · 配音' }
+    { key: 'variety', tab: 'variety',      zh: '综艺', en: 'Variety', hint: '访谈 · 节目 · 配音' }
   ];
   var mode = 'vod', cat = CAT[0];
 

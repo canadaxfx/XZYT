@@ -1795,8 +1795,9 @@ body.live-on .live-wrap{margin-top:0;padding-top:12px}
 /* phone, under the video: buttons grouped on the right; 回到直播 sits right after ▶ 继续 */
 .live-stage>.live-bar{justify-content:flex-end}
 .live-stage>.live-bar .sp{display:none}
-/* phone full screen held upright: compact row — LIVE left, icon buttons right, no Next */
-@media(max-width:768px){
+/* phone full screen held upright: compact row — LIVE left, icon buttons right, rolling box on its own line.
+   Portrait only: a phone turned sideways (even one under 768 px wide) gets the one-row layout above */
+@media(max-width:768px) and (orientation:portrait){
  .live-stage.is-fs:not(.rot) .live-head{display:flex!important;justify-content:space-between;padding:6px 8px!important}
  .live-stage.is-fs:not(.rot) .live-head{flex-wrap:wrap!important;row-gap:6px!important}
  .live-stage.is-fs:not(.rot) .live-head>div:first-child{order:0}
