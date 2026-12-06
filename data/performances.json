@@ -226,12 +226,6 @@
           "duration": 353
         },
         {
-          "title": "喜欢你喜欢我",
-          "url": "https://www.youtube.com/watch?v=XGb3WueZ8dI",
-          "thumbnail": "https://i.ytimg.com/vi/XGb3WueZ8dI/mqdefault.jpg",
-          "duration": 844
-        },
-        {
           "title": "余年",
           "url": "https://www.youtube.com/watch?v=i3H95319FEk",
           "thumbnail": "https://i.ytimg.com/vi/i3H95319FEk/mqdefault.jpg",
@@ -826,14 +820,6 @@
       "duration": 353
     },
     {
-      "id": "xie-na-xiao-zhan",
-      "year": "2020-01-24",
-      "title": "Xie Na & Xiao Zhan 喜欢你喜欢我",
-      "embedUrl": "https://www.youtube.com/embed/XGb3WueZ8dI",
-      "description": "CMG Spring Festival Gala: I Like You Because You Like Me 2020 央视春晚",
-      "duration": 844
-    },
-    {
       "id": "xiao-zhan-2-2",
       "year": "2019-12-31",
       "title": "Xiao Zhan 余年2",
@@ -888,22 +874,6 @@
       "embedUrl": "https://www.youtube.com/embed/1lr_k8SaxRA",
       "description": "I Love You China on CCTV-15 Music Channel<br>音乐频道《我爱你中国》（CCTV-15）",
       "duration": 174
-    },
-    {
-      "id": "yang-zi-xiao-zhan",
-      "year": "2022",
-      "title": "Yang Zi & Xiao Zhan 余生请多指教",
-      "embedUrl": "https://www.youtube.com/embed/PTBLlCrPHIg",
-      "description": "OST for The Oath of Love<br>余生请多指教OST (2022)",
-      "duration": 186
-    },
-    {
-      "id": "xiao-zhan-21",
-      "year": "2022",
-      "title": "Xiao Zhan 最幸运的幸运",
-      "embedUrl": "https://www.youtube.com/embed/smn3O4XqECs",
-      "description": "OST for The Oath of Love<br>余生请多指教OST (2022)",
-      "duration": 235
     },
     {
       "id": "tan-weiwei-xiao-zhan",
