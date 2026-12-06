@@ -22,7 +22,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Fraunces:ital,wght@0,400;0,500;0,600;1,400;1,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <!-- Favicon -->
-    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
     <!-- Preload first hero still -->
     <link rel="preload" as="image" href="images/stills/xiao-zhan1-1.jpg">
 
@@ -600,6 +602,9 @@ display:inline
 .vm-player{position:relative;padding-bottom:56.25%;height:0;background:#000;flex-shrink:0}
 .vm-player iframe,.vm-player video{position:absolute;inset:0;width:100%;height:100%;border:0}
 .vm-player video{object-fit:contain;background:#000}
+/* dead YouTube link in a playlist: short note, then on to the next video */
+.vm-dead{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:3;background:rgba(0,0,0,.82);color:#eee;font-size:14px;line-height:1.5;padding:10px 18px;border-radius:10px;text-align:center;pointer-events:none;white-space:nowrap}
+.vm-dead small{display:block;color:#aaa;font-size:12px}
 .vm-footer{display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 14px;background:#1a1a1a;flex-wrap:wrap;min-height:42px}
 .vm-resume{display:flex;align-items:center;justify-content:center;gap:10px;padding:8px 14px;background:#191919;border-top:1px solid #2a2a2a;color:#ddd;font-size:.8rem;flex-wrap:wrap;text-align:center}
 .vm-resume.hidden{display:none}
@@ -1580,6 +1585,11 @@ body .hero-strip::before,body .hero-strip::after{height:17px;background-size:100
 body .hero-strip .still{margin:21px 4px;height:calc(100% - 42px)}
 body .hero-content{padding-bottom:18px}
 body .hero-title{font-size:34px;margin-bottom:4px}
+/* XZYT mark: small superscript tag after the title (same lettering as the player logo .live-l3 .logo b) */
+.hero-title .brand-mark{display:inline-block;vertical-align:top;margin:5px 0 0 18px;padding:3px 6px 4px;line-height:1;
+  background:rgba(12,12,18,.9);border:1px solid rgba(255,255,255,.18);border-radius:4px;font-size:0;letter-spacing:0}
+.hero-title .brand-mark b{font:800 12px/1 Georgia,serif;color:#fff}.hero-title .brand-mark b em{color:#E0955A;font-style:italic;font-weight:800}
+@media(max-width:768px){.hero-title .brand-mark{padding:2px 4px 3px;margin:3px 0 0 10px}.hero-title .brand-mark b{font-size:9px}}
 body .hero-zh{margin-bottom:6px}
 body .hero-mode{bottom:18px}
 body.live-on .main-content{padding-top:0!important}
@@ -2006,7 +2016,7 @@ if (location.hostname.includes('github.io') && !localStorage.getItem('cfBannerDi
 
         <!-- hero content anchored bottom-left -->
         <div class="hero-content">
-            <h1 class="hero-title">Xiao Zhan <em>YouTube Hub</em></h1>
+            <h1 class="hero-title">Xiao Zhan <em>YouTube Hub</em><sup class="brand-mark" aria-hidden="true"><b>XZ<em>YT</em></b></sup></h1>
             <p class="hero-zh">肖战作品 YouTube 聚合站</p>
             <div class="hero-actions">
                 <button type="button" class="hero-play" id="hero-play" hidden>▶ 观看「光影足迹」<span> · Watch the reel</span></button>
@@ -2445,6 +2455,7 @@ if (location.hostname.includes('github.io') && !localStorage.getItem('cfBannerDi
     var _PROG_TAIL = 30;    // seconds from the end — treat as finished, forget it
     var _PROG_MAX  = 300;   // cap stored entries; prune oldest by timestamp
     var _vmProgTimer = null; // interval polling the YT player's position while it plays
+    var _vmDeadRun = 0;      // dead videos skipped in a row (stops if the whole queue is dead)
     var _vmAutoAdv = false;  // true only while _vmAutoAdvance() is walking the queue
 
     function _progKey(data) {
@@ -2578,6 +2589,7 @@ if (location.hostname.includes('github.io') && !localStorage.getItem('cfBannerDi
         if (!queue || !queue.length) return;
         _vmQueue = queue;
         _vmQueueIndex = index;
+        _vmDeadRun = 0;
         var data = _vmQueue[index];
         document.getElementById('vmTitle').textContent = data.title || '';
         var modal = document.getElementById('videoModal');
@@ -2630,6 +2642,22 @@ if (location.hostname.includes('github.io') && !localStorage.getItem('cfBannerDi
             _vmGoTo(_vmQueueIndex + 1);
         }
         _vmAutoAdv = false;
+    }
+
+    // A YouTube link that can't play (deleted / private / embedding off) inside a playlist:
+    // show a short note over the player, then move on like the video had ended.
+    function _vmSkipDead(data) {
+        var modal = document.getElementById('videoModal');
+        var atEnd = _vmQueueIndex >= _vmQueue.length - 1 && !(_vmLoopOn() && _vmQueue.length > 1);
+        if (atEnd || ++_vmDeadRun >= _vmQueue.length) { _vmDeadRun = 0; return; }   // nothing left to go to: leave YouTube's message
+        var note = document.createElement('div');
+        note.className = 'vm-dead';
+        note.innerHTML = '此视频无法播放 · 跳到下一个<small>Video unavailable · skipping</small>';
+        document.getElementById('vmPlayer').appendChild(note);
+        setTimeout(function () {
+            if (modal._curData !== data || modal.classList.contains('hidden')) return;   // viewer already moved on
+            _vmAutoAdvance();
+        }, 2000);
     }
 
     function _vmLoad(data, src) {
@@ -2694,9 +2722,12 @@ if (location.hostname.includes('github.io') && !localStorage.getItem('cfBannerDi
                     if (data && data.fallbackToR2 && data.r2Url && modal._curSrc === 'yt') {
                         _vmLoad(data, 'r2');
                         _vmUpdateFooter(modal);
+                    } else if (_vmQueue && modal._curData === data) {
+                        _vmSkipDead(data);
                     }
                 },
                 onStateChange: function (e) {
+                    if (e.data === YT.PlayerState.PLAYING) _vmDeadRun = 0;
                     if (e.data === YT.PlayerState.ENDED) { _progForget(data); _vmAutoAdvance(); }
                     else if (e.data === YT.PlayerState.PAUSED) {
                         try { _progRecord(data, _ytPlayer.getCurrentTime(), _ytPlayer.getDuration()); } catch (x) {}
