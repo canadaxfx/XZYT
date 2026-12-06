@@ -193,7 +193,7 @@
     $('liveStage').classList.toggle('is-fs', on);
     placeBar();
     b.classList.toggle('exit', on);
-    b.innerHTML = on ? '✕<span>退出全屏</span>' : '⛶<span>全屏</span>';
+    b.innerHTML = on ? '<b class="xw">退出全屏</b>' : '⛶<span>全屏</span>';   // words, not ✕: a cross reads as close
     b.title = on ? '退出全屏 Exit full screen' : '全屏 Full screen';
   }
   /* YouTube ↗: open what is on now in YouTube, at the current moment; pause here so it doesn't play twice */
