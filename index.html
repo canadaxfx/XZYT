@@ -1445,8 +1445,14 @@ body{background-color:#faf8f3}
 .year-label,.episode-count{background-color:rgba(26,26,36,0.88);color:#fff}
 .watch-button,.search-button,.ep-page-btn,.tab-button.active{background:#1a1a24;color:#fff}
 .watch-button:hover,.search-button:hover,.ep-page-btn:hover{background:#C97B3D;color:#1a1a24}
-.toggle-episodes-btn{color:#8a6a30}
-.toggle-episodes-btn:hover{color:#1a1a24}
+/* 展开全集 / 收起全集: a solid dark pill with an arrow (like Watch Series), so it reads as a button and
+   stands apart from the bronze-outlined playlist controls (+ Add all / Play from) */
+.toggle-episodes-btn{display:inline-flex;align-items:center;gap:8px;background:#1a1a24;color:#fff;border-radius:999px;padding:7px 16px;font-size:.85rem;font-weight:600;box-shadow:0 2px 6px rgba(26,26,36,.18);transition:background .15s,transform .1s;user-select:none}
+.toggle-episodes-btn::after{content:"▾";font-size:.9em;line-height:1;transition:transform .2s}
+.toggle-episodes-btn.expanded::after{transform:rotate(180deg)}
+.toggle-episodes-btn:hover{background:#C97B3D;color:#1a1a24}
+.toggle-episodes-btn:active{transform:scale(.97)}
+@media (max-width:768px){.toggle-episodes-btn{font-size:.8rem;padding:7px 14px}}
 .video-title{color:#1a1a24}
 .site-footer{background:#0b0b12;color:#fff}
 .site-footer .copyright-notice{border-top-color:rgba(255,255,255,0.12)}

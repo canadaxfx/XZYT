@@ -42,7 +42,7 @@
         var name = SUB_NAMES[pl.id] || clean(pl.title);
         groups.push([c + ':' + pl.id, name, (pl.episodes || []).map(function (e) { return item(e.url, clean(e.title), name, e.duration); }).filter(Boolean)]);
       });
-      groups.push([c + ':featured', '精选', (j.featuredVideos || []).map(function (e) { return item(e.embedUrl, clean(e.title), '精选 · ' + String(e.description || '').slice(0, 24), e.duration); }).filter(Boolean)]);
+      groups.push([c + ':featured', '精选', (j.featuredVideos || []).map(function (e) { return item(e.embedUrl, clean(e.title), '精选 · ' + txt(String(e.description || '').split(/<br\s*\/?>/i)[0]).slice(0, 24), e.duration); }).filter(Boolean)]);
       var every = [], seen = {}, sl = [];
       groups.forEach(function (g) {
         if (!g[2].length) return;
