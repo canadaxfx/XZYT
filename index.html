@@ -469,6 +469,14 @@ font-size:.8rem
 margin-bottom:15px;
 font-size:0.8rem;
 }
+/* phones: long introductions show 3 lines + 展开 More ▾ (desktop shows them in full beside the poster) */
+.desc-more{display:none}
+@media(max-width:768px){
+ .drama-description.desc-long:not(.open) p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+ .drama-description.desc-long .desc-more{display:inline-block;background:none;border:0;padding:4px 0 0;color:#8a6a30;font:inherit;font-weight:700;cursor:pointer}
+ .desc-more .l,.drama-description.open .desc-more .m{display:none}
+ .drama-description.open .desc-more .l{display:inline}
+}
 
 .drama-episodes {
 margin-top:auto
@@ -1609,14 +1617,14 @@ body.live-on .live-wrap{margin-top:0;padding-top:12px}
  .live-head .live-mini{grid-column:1;grid-row:1;margin:0;justify-content:flex-start}
  .live-mini .live-all{order:-1}
  .live-head .live-ctl{grid-column:3;grid-row:1;justify-self:end}
- .live-ctl .live-bar .back{display:none!important}
 }
 @media(min-width:769px) and (max-width:1100px){.live-head .live-all span{display:none}}
 /* after a pause the top badge itself is the 回到直播 button */
 .live-badge .go{display:none;font-weight:700}
 .live-kicker .live-badge.behind{cursor:pointer;background:#3a3a46}
 .live-kicker .live-badge.behind:hover{background:#e5352a}
-.live-kicker .live-badge.behind .go{display:inline}
+/* 落后 badge = status only; the red ● 回到直播 button next to ▶ 继续 is the action (badge still taps back to live).
+   Full screen keeps the words on the badge — the bar's 回到直播 is hidden there. */
 @media(max-width:768px){.live-kicker .live-badge.behind .go{display:none}
  .live-bar button{white-space:nowrap}
  /* while 回到直播 shows, the other phone buttons are icons only so nothing wraps */
@@ -1687,9 +1695,25 @@ body.live-on .live-wrap{margin-top:0;padding-top:12px}
 .mn .n{color:#e6e6ec;overflow:hidden;text-overflow:ellipsis}
 .mn.later em{color:#8b8b97}
 .live-all{padding:5px 12px!important}
+/* 正在 ⇄ 稍后 rolling box (desktop + phone): one line at a time, rolls up every ~4.5s (正在 → 稍后 → 正在 …) */
+.live-mini .mini-next{display:block;flex:1 1 auto;min-width:0;max-width:340px;height:28px;overflow:hidden;background:#1a1a24;border:1px solid #262633;border-radius:6px}
+.live-mini .mini-next:hover{border-color:#3a3a48}
+.live-mini .mini-next .mn{display:flex!important;align-items:center;height:26px;max-width:none;background:none;border:0;border-radius:0;padding:0 9px;animation:mnroll 9s infinite}
+.live-mini .mini-next .mn.later{display:none!important}
+.live-mini .mn em{display:inline!important;font-size:11.5px;flex:none}.live-mini .mn em .en{display:none}
+.live-mini .mn.now em{color:#ff5a4f}
+.live-mini .mn .n{min-width:0}
+.live-mini .mn .t{flex:none}
+@keyframes mnroll{0%,44%{transform:translateY(0)}50%,94%{transform:translateY(-100%)}100%{transform:translateY(-200%)}}
+@media(prefers-reduced-motion:reduce){.live-mini .mini-next .mn{animation-timing-function:steps(1,end)}}
 @media(max-width:768px){.live-mini{width:100%;margin:2px 0 0}.mn.later{display:none}.mn{max-width:none;flex:1}.mini-next{flex:1}.live-all{flex:none}.live-all span{display:none}
- .live-mini .live-all{width:auto!important;order:0!important;margin:0!important;padding:5px 10px!important}
- .mn{overflow:hidden}}
+ .live-mini .live-all{width:auto!important;order:-1!important;margin:0!important;padding:5px 10px!important}
+ .mn{overflow:hidden}
+ /* phone row: [☰ 节目单] [rolling box] [LIVE] — 节目单 lines up under 全部 */
+ .live-head>div:first-child{order:2}
+ .live-mini .mini-next{max-width:none}
+}
+@media(max-width:360px){.live-mini .mini-next .mn .t{display:none}}   /* tiny phones: the title gets the room */
 @media(max-width:768px){
  .cat-row{padding:8px 10px 10px}.cat-lead span{display:none}.cat-btns{gap:6px}.cat-btn{padding:7px 4px}.cat-btn b{font-size:14px}.cat-btn b span{display:none}.cat-btn small{font-size:10.5px}}
 .nav-live .nl-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#e5352a;margin-right:6px;vertical-align:1px;animation:lvp 1.4s infinite}
@@ -1758,10 +1782,9 @@ body.live-on .live-wrap{margin-top:0;padding-top:12px}
 .live-stage.is-fs .live-ctl{display:flex!important;grid-column:3;grid-row:1;justify-self:end}
 .live-stage.is-fs .live-ctl .live-bar{background:none;border:0;padding:0;gap:6px;flex-wrap:nowrap}
 .live-stage.is-fs .live-ctl .live-bar .sp,.live-stage.is-fs .live-ctl .live-bar .back{display:none!important}
-/* phone, under the video: buttons grouped on the right; 回到直播 joins on their left */
+/* phone, under the video: buttons grouped on the right; 回到直播 sits right after ▶ 继续 */
 .live-stage>.live-bar{justify-content:flex-end}
 .live-stage>.live-bar .sp{display:none}
-.live-stage>.live-bar .back{order:-1}
 /* phone full screen held upright: compact row — LIVE left, icon buttons right, no Next */
 @media(max-width:768px){
  .live-stage.is-fs:not(.rot) .live-head{display:flex!important;justify-content:space-between;padding:6px 8px!important}
@@ -1910,7 +1933,8 @@ if (location.hostname.includes('github.io') && !localStorage.getItem('cfBannerDi
             </div>
         </div>
 
-        <!-- drifting film strip, all 25 stills in debut order -->
+        <!-- drifting film strip: the stills in debut order, listed ONCE (the script below repeats the set for the
+             seamless loop and sets the speed). Add photos with stills.py (shrinks them to the size rule). -->
         <div class="hero-strip-wrap" aria-hidden="true">
             <div class="hero-strip">
                 <div class="still"><img src="images/stills/xiao-zhan1-1.jpg" alt="" loading="eager" decoding="async"></div>
@@ -1941,38 +1965,19 @@ if (location.hostname.includes('github.io') && !localStorage.getItem('cfBannerDi
                 <div class="still"><img src="images/stills/xiao-zhan2-4.jpg" alt="" loading="lazy" decoding="async"></div>
                 <div class="still"><img src="images/stills/xiao-zhan2-5.jpeg" alt="" loading="lazy" decoding="async"></div>
                 <div class="still"><img src="images/stills/xiao-zhan2-6.jpg" alt="" loading="lazy" decoding="async"></div>
-                <div class="still"><img src="images/stills/xiao-zhan3-1.jpg" alt="" loading="lazy" decoding="async"></div>
-                <!-- duplicate set for seamless loop -->
-                <div class="still"><img src="images/stills/xiao-zhan1-1.jpg" alt="" loading="lazy" decoding="async"></div>
-                <div class="still"><img src="images/stills/xiao-zhan1-2.jpg" alt="" loading="lazy" decoding="async"></div>
-                <div class="still"><img src="images/stills/xiao-zhan1-3.jpg" alt="" loading="lazy" decoding="async"></div>
-                <div class="still"><img src="images/stills/xiao-zhan1-4.jpg" alt="" loading="lazy" decoding="async"></div>
-                <div class="still"><img src="images/stills/xiao-zhan1-5.jpg" alt="" loading="lazy" decoding="async"></div>
-                <div class="still"><img src="images/stills/xiao-zhan1-6.jpg" alt="" loading="lazy" decoding="async"></div>
-                <div class="still"><img src="images/stills/xiao-zhan1-7.jpg" alt="" loading="lazy" decoding="async"></div>
-                <div class="still"><img src="images/stills/xiao-zhan1-8.jpg" alt="" loading="lazy" decoding="async"></div>
-                <div class="still"><img src="images/stills/xiao-zhan1-9.jpg" alt="" loading="lazy" decoding="async"></div>
-                <div class="still"><img src="images/stills/xiao-zhan1-10.jpg" alt="" loading="lazy" decoding="async"></div>
-                <div class="still"><img src="images/stills/xiao-zhan1-11.jpg" alt="" loading="lazy" decoding="async"></div>
-                <div class="still"><img src="images/stills/xiao-zhan1-12.jpg" alt="" loading="lazy" decoding="async"></div>
-                <div class="still"><img src="images/stills/xiao-zhan1-13.jpg" alt="" loading="lazy" decoding="async"></div>
-                <div class="still"><img src="images/stills/xiao-zhan1-14.jpg" alt="" loading="lazy" decoding="async"></div>
-                <div class="still"><img src="images/stills/xiao-zhan1-15.jpg" alt="" loading="lazy" decoding="async"></div>
-                <div class="still"><img src="images/stills/xiao-zhan1-16.jpg" alt="" loading="lazy" decoding="async"></div>
-                <div class="still"><img src="images/stills/xiao-zhan1-17.jpg" alt="" loading="lazy" decoding="async"></div>
-                <div class="still"><img src="images/stills/xiao-zhan1-18.jpg" alt="" loading="lazy" decoding="async"></div>
-                <div class="still"><img src="images/stills/xiao-zhan1-19.jpg" alt="" loading="lazy" decoding="async"></div>
-                <div class="still"><img src="images/stills/xiao-zhan1-20.jpg" alt="" loading="lazy" decoding="async"></div>
-                <div class="still"><img src="images/stills/xiao-zhan1-21.jpg" alt="" loading="lazy" decoding="async"></div>
-                <div class="still"><img src="images/stills/xiao-zhan1-22.jpg" alt="" loading="lazy" decoding="async"></div>
-                <div class="still"><img src="images/stills/xiao-zhan2-1.jpg" alt="" loading="lazy" decoding="async"></div>
-                <div class="still"><img src="images/stills/xiao-zhan2-2.jpg" alt="" loading="lazy" decoding="async"></div>
-                <div class="still"><img src="images/stills/xiao-zhan2-3.jpg" alt="" loading="lazy" decoding="async"></div>
-                <div class="still"><img src="images/stills/xiao-zhan2-4.jpg" alt="" loading="lazy" decoding="async"></div>
-                <div class="still"><img src="images/stills/xiao-zhan2-5.jpeg" alt="" loading="lazy" decoding="async"></div>
-                <div class="still"><img src="images/stills/xiao-zhan2-6.jpg" alt="" loading="lazy" decoding="async"></div>
+                <div class="still"><img src="images/stills/xiao-zhan2-7.jpg" alt="" loading="lazy" decoding="async"></div>
                 <div class="still"><img src="images/stills/xiao-zhan3-1.jpg" alt="" loading="lazy" decoding="async"></div>
             </div>
+            <script>
+            /* repeat the set once for a seamless loop (the drift moves by -50%), and keep the drift speed the same
+               however many stills there are: ~1.38 s per still (29 stills took 40 s) */
+            (function () {
+                var strip = document.querySelector('.hero-strip'); if (!strip) return;
+                var stills = strip.querySelectorAll('.still'), n = stills.length;
+                stills.forEach(function (s) { var c = s.cloneNode(true), img = c.querySelector('img'); if (img) img.loading = 'lazy'; strip.appendChild(c); });
+                strip.style.animationDuration = (n * 40 / 29).toFixed(1) + 's';
+            })();
+            </script>
         </div>
 
         <div class="hero-overlay"></div>
@@ -2250,6 +2255,12 @@ if (location.hostname.includes('github.io') && !localStorage.getItem('cfBannerDi
         }
     }
 
+    // 展开 / 收起 a long introduction (phones)
+    document.addEventListener('click', function(e) {
+        const more = e.target.closest('.desc-more');
+        if (more) more.closest('.drama-description').classList.toggle('open');
+    });
+
     // Toggle Episodes (event delegation for dynamically loaded content)
     document.addEventListener('click', function(e) {
         const toggleButton = e.target.closest('.toggle-episodes-btn');
@@ -2318,7 +2329,7 @@ if (location.hostname.includes('github.io') && !localStorage.getItem('cfBannerDi
                     const title = card.getAttribute('data-title') || '';
                     const year = card.getAttribute('data-year') || '';
                     const role = card.getAttribute('data-role') || '';
-                    const descriptionEl = card.querySelector('.drama-description');
+                    const descriptionEl = card.querySelector('.drama-description p');   // not the 展开 More button
                     const description = descriptionEl ? descriptionEl.textContent : '';
                     
                     if (title.toLowerCase().includes(searchTerm) || 

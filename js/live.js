@@ -256,6 +256,7 @@
     document.querySelector('.ls-fr').style.opacity = atR ? 0 : 1;
     $('liveSubL').classList.toggle('off', atL); $('liveSubR').classList.toggle('off', atR);
   }
+  var lastMini = '';
   function tick() {
     if (!list().length) return;
     var now = Date.now();
@@ -272,10 +273,17 @@
       document.querySelectorAll('.live-badge .lag').forEach(function (g) { g.textContent = '落后 ' + mmss(lag); });
       $('liveProg').style.width = ((player.getCurrentTime() || 0) / L[curIdx].d * 100) + '%';
     }
-    // small up-next preview in the channel header: the next 2 items
-    $('liveMini').innerHTML = up.slice(1, 3).map(function (s, k) {
-      return '<div class="mn' + (k ? ' later' : '') + '"><em>' + (k ? '再后' : '稍后 Next') + '</em><span class="t">' + bj(s.start) + '</span><span class="n">' + s.it.title + '</span></div>';
-    }).join('');
+    // small preview in the channel header: 正在 (what is on screen) + the next 2 items.
+    // Desktop shows 稍后 + 再后; phones roll 正在 ⇄ 稍后 in one box (CSS). Rebuilt only when the text
+    // changes, so the roll animation isn't restarted every second.
+    var onNow = behind && list()[curIdx] ? list()[curIdx] : up[0].it;
+    var nowLine = '<div class="mn now"><em>正在</em><span class="n">' + onNow.title + '</span></div>';
+    // the 正在 line again at the end, so the phone box always rolls UP (正在 → 稍后 → 正在 …), never back down
+    var mini = nowLine +
+      up.slice(1, 3).map(function (s, k) {
+        return '<div class="mn' + (k ? ' later' : ' next') + '"><em>' + (k ? '再后' : '稍后<span class="en"> Next</span>') + '</em><span class="t">' + bj(s.start) + '</span><span class="n">' + s.it.title + '</span></div>';
+      }).join('') + nowLine;
+    if (mini !== lastMini) { lastMini = mini; $('liveMini').innerHTML = mini; }
     if (!behind && ready && visible) { var a2 = onAir(now); if (a2.i !== curIdx && !bad[list()[a2.i].id]) goLive(); }
   }
 

@@ -620,6 +620,10 @@ function createDramaCard(drama) {
     var eps     = drama.episodes || [];
     var preview = eps.slice(0, EP_PREVIEW);
     window._dramaEps[drama.id] = eps;
+    // long introductions fold to 3 lines on phones (展开 More ▾). Rough length test (Chinese counts double),
+    // since cards in hidden tabs can't be measured.
+    var descPlain = String(drama.description || '').replace(/<[^>]*>/g, ' ');
+    var descLong = descPlain.length + (descPlain.match(/[　-鿿＀-￯]/g) || []).length > 150;
 
     return `
         <div class="drama-card" data-year="${drama.year}" data-title="${drama.title}" data-role="${drama.role}">
@@ -634,8 +638,9 @@ function createDramaCard(drama) {
             <div class="drama-info">
                 <h3 class="drama-title">${drama.title}</h3>
                 <p class="drama-role">Role: ${drama.role}</p>
-                <div class="drama-description">
+                <div class="drama-description${descLong ? ' desc-long' : ''}">
                     <p>${drama.description}</p>
+                    ${descLong ? '<button type="button" class="desc-more"><span class="m">展开 More ▾</span><span class="l">收起 Less ▴</span></button>' : ''}
                 </div>
                 <div class="drama-episodes">
                     <div class="episodes-preview">
