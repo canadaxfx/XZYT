@@ -16,6 +16,7 @@
   var YTID = /(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/;
   var NAME_FIX = { '陈情令精华版 前30集': '陈情令', '哦！我的皇帝陛下 第二季': '皇帝陛下 2', '哦！我的皇帝陛下 第一季': '皇帝陛下 1', '余生，请多指教': '余生请多指教' };
   var SUB_NAMES = { allstage: '舞台', mv: 'MV', variety: '综艺', voice: '配音', sinainterview: '访谈' };
+  var SUB_ORDER = { sinainterview: 1, variety: 2, voice: 3 };   // 直播 tab order (综艺 channel: 访谈 · 综艺 · 配音); others keep the data order
   var CJK = /[一-鿿]/;
   function ytId(url) { url = url || ''; if (!/youtube\.com|youtu\.be/.test(url)) return null; var m = YTID.exec(url); return m ? m[1] : null; }
   function txt(t) { var d = document.createElement('div'); d.innerHTML = t || ''; return d.textContent.replace(/\s+/g, ' ').trim(); }
@@ -24,9 +25,11 @@
     var parts = String(t || '').split(/<br\s*\/?>/i).map(txt).filter(Boolean), zh = parts.filter(function (x) { return CJK.test(x); });
     return zh.length ? zh[zh.length - 1] : parts.length ? parts[parts.length - 1] : txt(t);
   }
+  // a title that starts with a date (20200124明星大侦探…) reads as 2020.01.24 明星大侦探… — display only, data unchanged
+  function niceDate(t) { return String(t || '').replace(/^((?:19|20)\d\d)(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])\s*(?=\S)/, '$1.$2.$3 '); }
   function item(url, title, show, dur) {
     var id = ytId(url), d = Math.round(+dur || 0);
-    return id && d > 0 ? { id: id, title: title, show: show, d: d } : null;
+    return id && d > 0 ? { id: id, title: niceDate(title), show: show, d: d } : null;
   }
   function build(dr, pf, vr) {
     var all = [], subs = [];
@@ -38,7 +41,7 @@
     D.drama = all; SUBS.drama = subs;
     [['music', pf], ['variety', vr]].forEach(function (p) {
       var c = p[0], j = p[1] || {}, groups = [];
-      (j.playlists || []).forEach(function (pl) {
+      (j.playlists || []).slice().sort(function (x, y) { return (SUB_ORDER[x.id] || 99) - (SUB_ORDER[y.id] || 99); }).forEach(function (pl) {
         var name = SUB_NAMES[pl.id] || clean(pl.title);
         groups.push([c + ':' + pl.id, name, (pl.episodes || []).map(function (e) { return item(e.url, clean(e.title), name, e.duration); }).filter(Boolean)]);
       });
@@ -85,7 +88,7 @@
     if (!ready) return;
     player.loadVideoById({ videoId: it.id, startSeconds: Math.floor(offset) });
     if (muted) player.mute();
-    showL3(it);
+    showL3(it, offset);
   }
   function goLive() {
     behind = false; paused = false; ytAway = false;
@@ -207,11 +210,18 @@
   }
   function fullscreen() { if (isFs()) exitFs(); else enterFs(false); }
   function landscape() { if (isFs()) setLand(!landOn); }
-  function showL3(it) {
-    $('liveL3t').textContent = it.title;
-    $('liveL3m').textContent = it.show + ' · YouTube';
+  function showL3(it, at) {   // at = where in the video we are (seconds), when just loaded
     var l3 = $('liveL3'); l3.classList.remove('show'); void l3.offsetWidth; l3.classList.add('show');
     clearTimeout(l3t); l3t = setTimeout(function () { l3.classList.remove('show'); }, 10000);
+    l3Mark = Math.floor((at != null ? at : player && player.getCurrentTime ? player.getCurrentTime() || 0 : 0) / 600);
+  }
+  /* long videos (over 10 min): the block slides in again every 10 minutes of the video; short ones show it once */
+  var l3Mark = 0;
+  function repeatL3() {
+    if (!ready || paused || !player.getCurrentTime || curIdx < 0) return;
+    var it = list()[curIdx]; if (!it || it.d <= 600) return;
+    var m = Math.floor((player.getCurrentTime() || 0) / 600);
+    if (m > l3Mark) showL3(it); else if (m < l3Mark) l3Mark = m;
   }
 
   /* ---------- render ---------- */
@@ -257,6 +267,44 @@
     $('liveSubL').classList.toggle('off', atL); $('liveSubR').classList.toggle('off', atR);
   }
   var lastMini = '';
+  /* rolling 正在 / 稍后 box: show a line, and if its title doesn't fit, scroll it right → left to the end; then roll
+     up to the next line. Each line stays until its whole title has been seen. Restarts when the text changes. */
+  var rollGen = 0, rollT = null;
+  function startRoll() {
+    var gen = ++rollGen; clearTimeout(rollT);
+    var box = $('liveMini'), track = box && box.querySelector('.mn-track'); if (!track) return;
+    var rows = [].slice.call(track.children).filter(function (r) { return !r.classList.contains('later'); });   // 正在, 稍后, 正在 (copy)
+    var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function later(ms, f) { rollT = setTimeout(function () { if (gen === rollGen) f(); }, ms); }
+    function setY(k, anim) { track.style.transition = anim && !still ? 'transform .5s ease' : 'none'; track.style.transform = 'translateY(' + (-k * rows[0].offsetHeight) + 'px)'; }
+    function resetX(r) { var mt = r.querySelector('.mt'); mt.style.transition = 'none'; mt.style.transform = ''; r.classList.remove('end'); }
+    function hold(k) {
+      var r = rows[k], mv = r.querySelector('.mv'), mt = r.querySelector('.mt');
+      var over = still ? 0 : mt.scrollWidth - mv.clientWidth;
+      r.classList.toggle('ovf', over > 2);
+      if (over <= 2) return later(4000, function () { step(k); });
+      var secs = Math.max(2, over / 35);   // ~35 px per second
+      later(1500, function () {
+        mt.style.transition = 'transform ' + secs + 's linear'; mt.style.transform = 'translateX(' + (-over) + 'px)'; r.classList.add('end');
+        later(secs * 1000 + 1800, function () { step(k); });
+      });
+    }
+    function step(k) {   // roll up to the next line
+      var n = k + 1; setY(n, true);
+      later(600, function () {
+        resetX(rows[k]);
+        if (n === 2) { setY(0, false); resetX(rows[2]); n = 0; }   // the copy of 正在 → back to the real one, invisibly
+        hold(n);
+      });
+    }
+    rows.forEach(resetX); setY(0, false); hold(0);
+  }
+  // the box changed width (full screen, rotation, window resize): start the roll again so scroll amounts fit
+  var rollW = 0;
+  if (window.ResizeObserver) document.addEventListener('DOMContentLoaded', function () {
+    var box = $('liveMini'); if (!box) return;
+    new ResizeObserver(function () { var w = box.clientWidth; if (w && Math.abs(w - rollW) > 2) { rollW = w; startRoll(); } }).observe(box);
+  });
   function tick() {
     if (!list().length) return;
     var now = Date.now();
@@ -277,13 +325,14 @@
     // Desktop shows 稍后 + 再后; phones roll 正在 ⇄ 稍后 in one box (CSS). Rebuilt only when the text
     // changes, so the roll animation isn't restarted every second.
     var onNow = behind && list()[curIdx] ? list()[curIdx] : up[0].it;
-    var nowLine = '<div class="mn now"><em>正在</em><span class="n">' + onNow.title + '</span></div>';
-    // the 正在 line again at the end, so the phone box always rolls UP (正在 → 稍后 → 正在 …), never back down
-    var mini = nowLine +
+    var nowLine = '<div class="mn now"><em>正在</em><span class="mv"><span class="mt"><span class="n">' + onNow.title + '</span></span></span></div>';
+    // the 正在 line again at the end, so the box always rolls UP (正在 → 稍后 → 正在 …), never back down
+    var mini = '<div class="mn-track">' + nowLine +
       up.slice(1, 3).map(function (s, k) {
-        return '<div class="mn' + (k ? ' later' : ' next') + '"><em>' + (k ? '再后' : '稍后<span class="en"> Next</span>') + '</em><span class="t">' + bj(s.start) + '</span><span class="n">' + s.it.title + '</span></div>';
-      }).join('') + nowLine;
-    if (mini !== lastMini) { lastMini = mini; $('liveMini').innerHTML = mini; }
+        return '<div class="mn' + (k ? ' later' : ' next') + '"><em>' + (k ? '再后' : '稍后<span class="en"> Next</span>') + '</em><span class="mv"><span class="mt"><span class="t">' + bj(s.start) + '</span> <span class="n">' + s.it.title + '</span></span></span></div>';
+      }).join('') + nowLine + '</div>';
+    if (mini !== lastMini) { lastMini = mini; $('liveMini').innerHTML = mini; startRoll(); }
+    repeatL3();
     if (!behind && ready && visible) { var a2 = onAir(now); if (a2.i !== curIdx && !bad[list()[a2.i].id]) goLive(); }
   }
 
