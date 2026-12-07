@@ -1595,6 +1595,15 @@ body .hero-mode{bottom:18px}
 body.live-on .main-content{padding-top:0!important}
 body.live-on .live-wrap{border-top-left-radius:0;border-top-right-radius:0}
 body.live-on .live-wrap{margin-top:0;padding-top:12px}
+/* phone 直播: player edge to edge, straight into the footer (was 5px cream each side + 30+40+50px below);
+   a thin terracotta line keeps the dark player and dark footer apart */
+@media(max-width:768px){body.live-on .live-wrap{margin-left:-20px;margin-right:-20px;box-shadow:none}
+ body.live-on .live-wrap,body.live-on .tab-container{margin-bottom:0}body.live-on .main-content{padding-bottom:0}
+ body.live-on .site-footer{margin-top:0;border-top:1px solid rgba(207,106,63,.55)}}
+/* desktop 直播: theatre look - the whole area round the player goes the panel's dark, same divider above the footer */
+@media(min-width:769px){body.live-on .main-content{background:#0f0f17;padding-bottom:28px}
+ body.live-on .live-wrap{box-shadow:none}body.live-on .live-wrap,body.live-on .tab-container{margin-bottom:0}
+ body.live-on .site-footer{margin-top:0;border-top:1px solid rgba(207,106,63,.55)}}
 /* video + control bar never taller than what's left of the screen (header 190 + bar + channel rows ≈ 380px) */
 .live-stage{max-width:max(480px,calc((100vh - 430px) * 16 / 9));margin:0 auto}
 /* desktop: controls in a narrow column beside the video (saves the bar's height) */
