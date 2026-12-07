@@ -3113,5 +3113,51 @@ if (location.hostname.includes('github.io') && !localStorage.getItem('cfBannerDi
         .catch(function () {});
 })();
 </script>
+<!-- Update notice (2026-12-07, same idea as XZ Tour): after the page has loaded it remembers this page and the data
+     files below; when the visitor comes back to the tab / app (and every 5 min while it is on screen) it checks them
+     again and, if one changed, shows a small bar at the top: tap = reload. Never reloads by itself. Data files have
+     ETags, so an unchanged check is only a 304. Plain ES5 + fetch so old phone browsers can't break the page. -->
+<div id="xzUpd" hidden><button type="button" id="xzUpdBtn"><span id="xzUpdMsg">网站已更新</span> · <b>点此刷新 ↻</b><small id="xzUpdEn">Site updated · tap to refresh</small></button></div>
+<style>
+#xzUpd{position:fixed;top:10px;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:100000;max-width:calc(100vw - 24px)}
+#xzUpd[hidden]{display:none}
+#xzUpdBtn{display:block;font:600 13px/1.35 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#fff;background:rgba(18,12,14,.92);border:1px solid rgba(255,255,255,.28);border-radius:18px;padding:7px 16px;box-shadow:0 6px 22px rgba(0,0,0,.45);cursor:pointer;text-align:center;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#xzUpdBtn b{white-space:nowrap}
+#xzUpdBtn small{display:block;font-weight:400;font-size:11px;opacity:.7}
+</style>
+<script>
+(function(){
+  if(!/^https?:$/.test(location.protocol)||!window.fetch)return;
+  var Y=new Date().getFullYear();
+  var DATA=['data/dramas.json','data/performances.json','data/variety.json'];
+  var files=[location.pathname].concat(DATA), seen={}, busy=false, box=document.getElementById('xzUpd');
+  function get(p){
+    return fetch(p,{cache:'no-cache'}).then(function(r){return r.ok?r.text():(r.status===404?'':null);}).catch(function(){return null;});
+  }
+  function check(){
+    if(busy||document.visibilityState!=='visible'||!box.hidden)return;
+    busy=true;
+    Promise.all(files.map(function(p){return get(p).then(function(t){return (t!==null&&p in seen&&seen[p]!==null&&t!==seen[p])?p:'';});})).then(function(ch){
+      ch=ch.filter(Boolean);
+      if(ch.length){
+        var data=ch.some(function(p){return p!==location.pathname;});
+        document.getElementById('xzUpdMsg').textContent=data?'有新内容':'网站已更新';
+        document.getElementById('xzUpdEn').textContent=(data?'New content':'Site updated')+' · tap to refresh';
+        box.hidden=false;
+      }
+      busy=false;
+    },function(){busy=false;});
+  }
+  function start(){
+    Promise.all(files.map(function(p){return get(p).then(function(t){seen[p]=t;});})).then(function(){
+      document.addEventListener('visibilitychange',check);
+      window.addEventListener('pageshow',function(e){if(e.persisted)check();});
+      setInterval(check,5*60*1000);
+    });
+  }
+  document.getElementById('xzUpdBtn').addEventListener('click',function(){location.reload();});
+  if(document.readyState==='complete')setTimeout(start,3000);else window.addEventListener('load',function(){setTimeout(start,3000);});
+})();
+</script>
 </body>
 </html>
