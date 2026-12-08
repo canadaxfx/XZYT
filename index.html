@@ -1922,6 +1922,24 @@ body.live-on #plFloatBtn,body.live-on #plPanel{display:none!important}
   .live-sheet-list li{grid-template-columns:78px 1fr auto}
   .live-strip{grid-template-columns:1fr 1fr}.ls.now{grid-column:1/-1}.ls:nth-child(n+4){display:none}
 }
+/* ===== Look B "calmer" (2026-12-07): fewer filled buttons, one rounded shape =====
+   slim one-line 直播/点播 switch in the header (no Live / On demand line) */
+.hero-mode .mode-sw{padding:2px!important;background:rgba(12,12,18,.55);border-color:rgba(255,255,255,.12)}
+.hero-mode .mode-sw .mode-link{padding:6px 14px!important;flex-direction:row}
+.hero-mode .mode-sw .ml-zh{font-size:14px!important}.hero-mode .mode-sw .ml-en{display:none}
+@media(min-width:769px){.hero-mode .mode-sw .mode-link{padding:7px 18px!important}.hero-mode .mode-sw .ml-zh{font-size:16px!important}}
+/* LIVE badge: red dot + red text instead of a red block (the grey "behind / back to live" state is unchanged) */
+.live-badge:not(.behind){background:transparent;color:#ff5a4f;padding:0}
+.live-badge:not(.behind) i{background:#ff3b30}
+/* reel button quieter, full-list button plain text */
+.hero-play{border-color:rgba(255,255,255,.22);background:rgba(0,0,0,.2)}
+.live-all{background:transparent!important;border:0!important;color:#E08A62!important;padding:5px 4px!important}
+/* one shape: chips, sub-channels and player buttons all fully rounded; unselected chips only outlined */
+.live-subch,.mn,.live-bar button,.live-ctl .live-bar button,.ls-all{border-radius:999px}
+.live-subch:not(.on){background:transparent;box-shadow:inset 0 0 0 1px #2a2a36}
+.ls-all:not(.on){border:0}
+.mn{background:transparent}
+.ls-wrap{margin-bottom:10px}
 </style>
 </head>
 <body>
