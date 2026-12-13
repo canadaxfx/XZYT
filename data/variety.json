@@ -150,6 +150,12 @@
           "duration": 3873
         },
         {
+          "title": "20200124喜欢你喜欢我",
+          "url": "https://www.youtube.com/watch?v=XGb3WueZ8dI",
+          "thumbnail": "https://i.ytimg.com/vi/XGb3WueZ8dI/mqdefault.jpg",
+          "duration": 844
+        },
+        {
           "title": "20210117奇妙之城肖战特别篇",
           "url": "https://www.youtube.com/watch?v=9cTMOQJLaYw",
           "thumbnail": "https://i.ytimg.com/vi/9cTMOQJLaYw/mqdefault.jpg",
@@ -157,14 +163,9 @@
         },
         {
           "title": "20210112奇妙之城第一季 第二集：重庆",
-          "url": "https://www.youtube.com/watch?v=e601XtWLcr8",
-          "thumbnail": "https://i.ytimg.com/vi/e601XtWLcr8/mqdefault.jpg"
-        },
-        {
-          "title": "20200124喜欢你喜欢我",
-          "url": "https://www.youtube.com/watch?v=XGb3WueZ8dI",
-          "thumbnail": "https://i.ytimg.com/vi/XGb3WueZ8dI/mqdefault.jpg",
-          "duration": 844
+          "url": "https://www.youtube.com/watch?v=sAMUGaFMx4k",
+          "thumbnail": "https://i.ytimg.com/vi/sAMUGaFMx4k/mqdefault.jpg",
+          "duration": 3130
         },
         {
           "title": "20200124明星大侦探第五季11",
@@ -826,8 +827,9 @@
       "id": "marvelous-city-s1-ep2-chongqing",
       "year": "2021-01-12",
       "title": "Marvelous City S1 Ep2: Chongqing<br>奇妙之城第一季 第二集：重庆",
-      "embedUrl": "https://www.youtube.com/embed/e601XtWLcr8",
-      "description": "Travel documentary hosted by Xiao Zhan (2021)"
+      "embedUrl": "https://www.youtube.com/watch?v=sAMUGaFMx4k",
+      "description": "Travel documentary hosted by Xiao Zhan (2021)",
+      "duration": 3130
     },
     {
       "id": "interview-by-sina-entertainment",
