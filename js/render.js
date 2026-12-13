@@ -580,8 +580,48 @@ window._epPages  = {};  // dramaId → currentPage
 var EP_PER_PAGE   = 24;
 var EP_PREVIEW    = 6;   // shown in the horizontal strip
 
+window._epFilter = {};  // dramaId → lowercase search term (set by the page search; episodes whose title contains it)
+window._epSearchOpened = {};  // dramaId → true when the search expanded that card (so Clear can collapse it again)
+
+function _filteredEps(dramaId) {
+    var eps  = window._dramaEps[dramaId] || [];
+    var term = window._epFilter[dramaId];
+    if (!term) return eps;
+    return eps.filter(function(ep) { return String(ep.title || '').toLowerCase().indexOf(term) !== -1; });
+}
+
+// Search hook: show only this card's episodes matching `term` (null = all again), opening the
+// episode list if needed. Returns how many episodes match.
+function setEpisodeFilter(dramaId, term) {
+    var had = !!window._epFilter[dramaId];
+    if (term) window._epFilter[dramaId] = term; else delete window._epFilter[dramaId];
+    var container = document.getElementById(dramaId + '-episodes');
+    var card   = container ? container.closest('.drama-card') : null;
+    var btn    = card ? card.querySelector('.toggle-episodes-btn') : null;
+    var strip  = card ? card.querySelector('.episodes-preview') : null;
+    if (term) {
+        if (container && !container.classList.contains('expanded')) {
+            container.classList.add('expanded');
+            if (btn) btn.classList.add('expanded');
+            if (strip) strip.style.display = 'none';
+            window._epSearchOpened[dramaId] = true;
+        }
+        renderEpisodesPage(dramaId, 0);
+    } else {
+        if (window._epSearchOpened[dramaId] && container) {
+            container.classList.remove('expanded');
+            if (btn) btn.classList.remove('expanded');
+            if (strip) strip.style.display = '';
+        }
+        delete window._epSearchOpened[dramaId];
+        if (had && window._epPages.hasOwnProperty(dramaId)) renderEpisodesPage(dramaId, 0);
+    }
+    return _filteredEps(dramaId).length;
+}
+
 function renderEpisodesPage(dramaId, page) {
-    var eps = window._dramaEps[dramaId] || [];
+    var eps = _filteredEps(dramaId);
+    var filtered = !!window._epFilter[dramaId];
     var totalPages = Math.ceil(eps.length / EP_PER_PAGE);
     page = Math.max(0, Math.min(page, totalPages - 1));
     window._epPages[dramaId] = page;
@@ -592,10 +632,12 @@ function renderEpisodesPage(dramaId, page) {
     var grid = document.getElementById(dramaId + '-grid');
     if (grid) grid.innerHTML = pageEps.map(function(ep) { return createEpisodePreview(ep); }).join('');
 
-    var navHtml = totalPages <= 1 ? '' :
+    var allCount = (window._dramaEps[dramaId] || []).length;
+    var navHtml = totalPages <= 1 ? (filtered ?
+        '<div class="ep-page-controls"><span class="ep-page-info">' + eps.length + ' of ' + allCount + ' videos match 匹配</span></div>' : '') :
         '<div class="ep-page-controls">' +
             '<button class="ep-page-btn" onclick="renderEpisodesPage(\'' + dramaId + '\',' + (page - 1) + ')" ' + (page === 0 ? 'disabled' : '') + '>‹ Prev</button>' +
-            '<span class="ep-page-info">Page ' + (page + 1) + ' of ' + totalPages + ' &nbsp;·&nbsp; ' + eps.length + ' videos</span>' +
+            '<span class="ep-page-info">Page ' + (page + 1) + ' of ' + totalPages + ' &nbsp;·&nbsp; ' + (filtered ? eps.length + ' of ' + allCount + ' videos match 匹配' : eps.length + ' videos') + '</span>' +
             '<button class="ep-page-btn" onclick="renderEpisodesPage(\'' + dramaId + '\',' + (page + 1) + ')" ' + (page >= totalPages - 1 ? 'disabled' : '') + '>Next ›</button>' +
         '</div>';
 

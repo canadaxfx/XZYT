@@ -2364,6 +2364,7 @@ if (location.hostname.includes('github.io') && !localStorage.getItem('cfBannerDi
         function performSearch() {
             const searchTerm = searchInput.value.toLowerCase().trim();
             if (searchTerm === '') {
+                clearEpisodeFilters();
                 document.querySelectorAll('.drama-card, .video-item').forEach(card => {
                     card.classList.remove('hidden');
                 });
@@ -2391,6 +2392,19 @@ if (location.hostname.includes('github.io') && !localStorage.getItem('cfBannerDi
                         role.toLowerCase().includes(searchTerm) || 
                         description.toLowerCase().includes(searchTerm)) {
                         isMatch = true;
+                    }
+                    // Episode titles inside the card: if the card itself didn't match, show only the
+                    // matching episodes (list opened); otherwise show its full list.
+                    const tb = card.querySelector('.toggle-episodes-btn');
+                    const dramaId = tb ? tb.getAttribute('data-drama-id') : null;
+                    if (dramaId) {
+                        const epHits = setEpisodeFilter(dramaId, isMatch ? null : searchTerm);
+                        if (!isMatch && epHits > 0) {
+                            isMatch = true;
+                            matchCount += epHits - 1;   // count each matching episode as a result
+                            if (tabId && matchesInTabs.hasOwnProperty(tabId)) matchesInTabs[tabId] += epHits - 1;
+                        }
+                        if (!isMatch) setEpisodeFilter(dramaId, null);
                     }
                 } else if (card.classList.contains('video-item')) {
                     const titleEl = card.querySelector('.video-title');
@@ -2432,8 +2446,13 @@ if (location.hostname.includes('github.io') && !localStorage.getItem('cfBannerDi
             searchResultsCount.textContent = `Found ${matchCount} result${matchCount !== 1 ? 's' : ''}`;
         }
         
+        function clearEpisodeFilters() {
+            Object.keys(window._epFilter || {}).forEach(id => setEpisodeFilter(id, null));
+        }
+
         function clearSearch() {
             searchInput.value = '';
+            clearEpisodeFilters();
             document.querySelectorAll('.drama-card, .video-item').forEach(card => {
                 card.classList.remove('hidden');
             });
