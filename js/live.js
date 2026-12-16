@@ -171,6 +171,10 @@
     // buttons: in that row on desktop and in full screen; under the video on phones
     var host = fs || mqDesk.matches ? ctl : stage;
     if (bar.parentNode !== host) host.appendChild(bar);
+    var toggle = $('liveBarToggle'), mini = document.querySelector('.live-mini');
+    var landscapePhone = window.innerWidth < 769 && window.matchMedia('(orientation: landscape)').matches;
+    var toggleHost = stage.classList.contains('bar-hidden') ? stage : (fs ? ((mqDesk.matches || landscapePhone) ? ctl : mini) : stage);
+    if (toggle.parentNode !== toggleHost) toggleHost.appendChild(toggle);
   }
   /* 横屏 / 竖屏 — a button inside full screen on phones: lock the screen sideways where the phone allows it
      (Android), otherwise turn the player sideways with CSS (iPhone) */
@@ -187,10 +191,23 @@
     lb.innerHTML = on ? '⟳<span>竖屏</span>' : '⟳<span>横屏</span>';
     lb.title = on ? '竖屏 Portrait' : '横屏 Landscape';
   }
+  function syncBarToggle() {
+    var stage = $('liveStage'), b = $('liveBarToggle'), hidden = stage.classList.contains('bar-hidden');
+    var label = hidden ? '显示状态栏 Show status bar' : '隐藏状态栏 Hide status bar';
+    b.innerHTML = hidden ? '⌄<span>显示</span>' : '⌃<span>隐藏</span>';
+    b.setAttribute('aria-label', label); b.setAttribute('aria-expanded', hidden ? 'false' : 'true'); b.title = label;
+  }
+  function toggleBar() {
+    $('liveStage').classList.toggle('bar-hidden');
+    syncBarToggle();
+    placeBar();
+  }
   function syncFs() {
     var on = isFs(), b = $('liveFs');
     if (!on && landOn) setLand(false);
     $('liveStage').classList.toggle('is-fs', on);
+    if (!on) $('liveStage').classList.remove('bar-hidden');
+    syncBarToggle();
     placeBar();
     b.classList.toggle('exit', on);
     b.innerHTML = on ? '<b class="xw">退出全屏</b>' : '⛶<span>全屏</span>';   // words, not ✕: a cross reads as close
@@ -408,6 +425,7 @@
     $('livePause').onclick = togglePause;
     $('liveBack').onclick = goLive;
     $('liveFs').onclick = fullscreen;
+    $('liveBarToggle').onclick = toggleBar;
     $('liveLand').onclick = landscape;
     $('liveYt').onclick = openYt;
     $('liveSubs').onclick = function (e) { var b = e.target.closest('[data-s]'); if (b) pickSub(b.dataset.s); };
@@ -421,6 +439,7 @@
     $('liveBadgeTop').onclick = function () { if (behind) goLive(); };
     placeBar();
     if (mqDesk.addEventListener) mqDesk.addEventListener('change', placeBar); else mqDesk.addListener(placeBar);
+    window.addEventListener('resize', placeBar);
     $('liveLand').title = '横屏 Landscape';
     document.addEventListener('fullscreenchange', syncFs);
     document.addEventListener('webkitfullscreenchange', syncFs);

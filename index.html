@@ -597,6 +597,15 @@ display:inline
 .vm-title{color:#e8e8e8;font-size:.85rem;font-weight:600;flex:1;line-height:1.4}
 .vm-close{background:none;border:none;color:#888;font-size:1.8rem;cursor:pointer;line-height:1;padding:0;flex-shrink:0;margin-top:-2px}
 .vm-close:hover{color:#fff}
+.vm-bars-toggle{display:none;align-items:center;justify-content:center;padding:5px 8px;border:1px solid #444;border-radius:6px;background:#222;color:#ddd;font:inherit;font-size:.75rem;font-weight:600;line-height:1.2;white-space:nowrap;cursor:pointer;flex-shrink:0}
+.vm-bars-toggle:hover{color:#fff;border-color:#777}
+.vm-dialog:fullscreen .vm-bars-toggle,.vm-dialog:-webkit-full-screen .vm-bars-toggle,.vm-dialog.vm-fake .vm-bars-toggle{display:inline-flex}
+.vm-dialog.vm-bars-hidden .vm-footer{display:none!important}
+.vm-dialog.vm-bars-hidden .vm-header{align-items:center;min-height:40px;padding:4px 12px}
+.vm-dialog.vm-bars-hidden .vm-title,.vm-dialog.vm-bars-hidden .vm-fs-btn,.vm-dialog.vm-bars-hidden .vm-land-btn{display:none!important}
+.vm-dialog.vm-bars-hidden .vm-bars-toggle{margin-left:auto}
+.vm-dialog.vm-bars-hidden .vm-close{margin:0}
+
 .vm-fs-btn{background:none;border:none;color:#888;font-size:1.25rem;cursor:pointer;line-height:1;padding:0 2px;flex-shrink:0;margin-top:0}
 .vm-fs-btn:hover{color:#fff}
 .vm-player{position:relative;padding-bottom:56.25%;height:0;background:#000;flex-shrink:0}
@@ -1744,6 +1753,7 @@ body.live-on .live-wrap{margin-top:0;padding-top:12px}
  .live-head>div:first-child{order:2}
  .live-mini .mini-next{max-width:none}
 }
+
 @media(max-width:360px){.live-mini .mini-next .mn .t{display:none}}   /* tiny phones: the title gets the room */
 @media(max-width:768px){
  .cat-row{padding:8px 10px 10px}.cat-lead span{display:none}.cat-btns{gap:6px}.cat-btn{padding:7px 4px}.cat-btn b{font-size:14px}.cat-btn b span{display:none}.cat-btn small{font-size:10.5px}}
@@ -1813,9 +1823,20 @@ body.live-on .live-wrap{margin-top:0;padding-top:12px}
 .live-stage.is-fs .live-ctl{display:flex!important;grid-column:3;grid-row:1;justify-self:end}
 .live-stage.is-fs .live-ctl .live-bar{background:none;border:0;padding:0;gap:6px;flex-wrap:nowrap}
 .live-stage.is-fs .live-ctl .live-bar .sp,.live-stage.is-fs .live-ctl .live-bar .back{display:none!important}
+.live-stage.is-fs{position:relative}
+.live-stage .live-bar-toggle{display:none;position:absolute;z-index:20;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));align-items:center;justify-content:center;gap:5px;min-width:44px;min-height:44px;padding:0 12px;border:1px solid rgba(255,255,255,.2);border-radius:8px;background:rgba(22,22,31,.88);color:#eee;font:600 13px/1.2 system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+.live-stage.is-fs .live-bar-toggle{display:inline-flex}
+.live-stage.is-fs .live-ctl>.live-bar-toggle{position:static;min-width:0;min-height:32px;padding:4px 10px;font:inherit;white-space:nowrap}
+.live-stage.is-fs .live-mini>.live-bar-toggle{position:static;flex:none;width:auto;height:44px;min-width:56px;min-height:44px;padding:0 6px}
+.live-stage.is-fs.bar-hidden .live-head,.live-stage.is-fs.bar-hidden>.live-bar{display:none!important}
+@media(max-width:768px){.live-stage .live-bar-toggle{width:auto;min-width:56px;height:44px;padding:0 6px;font-size:13px}.live-stage .live-bar-toggle span{display:inline}}
 /* full screen on a phone held sideways / turned with 横屏 (and other screens under ~1000 px wide): 正在 box left,
    LIVE exactly in the middle (two equal sides), buttons right — YouTube / sound / pause as icons so they fit their half */
 .live-stage.is-fs .live-head{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important}
+@media(max-width:768px) and (orientation:landscape){
+ .live-stage.is-fs .live-head{grid-template-columns:minmax(0,.7fr) auto minmax(0,1.3fr)!important}
+ .live-stage.is-fs .live-mini .mini-next{max-width:clamp(100px,22vw,150px)}
+}
 @media(max-width:1000px){.live-stage.is-fs .live-ctl .live-bar #liveYt span,.live-stage.is-fs .live-ctl .live-bar #liveMute span,.live-stage.is-fs .live-ctl .live-bar #livePause span{display:none!important}}
 /* phone, under the video: buttons grouped on the right; 回到直播 sits right after ▶ 继续 */
 .live-stage>.live-bar{justify-content:flex-end}
@@ -1823,7 +1844,7 @@ body.live-on .live-wrap{margin-top:0;padding-top:12px}
 /* phone full screen held upright: compact row — LIVE left, icon buttons right, rolling box on its own line.
    Portrait only: a phone turned sideways (even one under 768 px wide) gets the one-row layout above */
 @media(max-width:768px) and (orientation:portrait){
- .live-stage.is-fs:not(.rot) .live-head{display:flex!important;justify-content:space-between;padding:6px 8px!important}
+ .live-stage.is-fs:not(.rot):not(.bar-hidden) .live-head{display:flex!important;justify-content:space-between;padding:6px 8px!important}
  .live-stage.is-fs:not(.rot) .live-head{flex-wrap:wrap!important;row-gap:6px!important}
  .live-stage.is-fs:not(.rot) .live-head>div:first-child{order:0}
  .live-stage.is-fs:not(.rot) .live-head .live-ctl{order:1}
@@ -2109,6 +2130,7 @@ if (location.hostname.includes('github.io') && !localStorage.getItem('cfBannerDi
                       <div class="live-mini"><div class="mini-next" id="liveMini" title="完整节目单"></div><button class="live-all" id="liveAllBtn">☰ <i class="fl">完整</i>节目单 <span>Full list</span></button></div>
                     </div>
                     <div class="live-stage" id="liveStage">
+                      <button type="button" class="live-bar-toggle" id="liveBarToggle" aria-label="隐藏状态栏 Hide status bar" aria-expanded="true" title="隐藏状态栏 Hide status bar">⌃<span>隐藏</span></button>
                       <div class="live-box"><div id="livePlayer"></div><div class="live-shield" id="liveShield"></div>
                         <div class="live-ov live-tl"><span class="live-badge"><i></i><b class="on">直播 LIVE</b><b class="lag"></b></span></div>
                         <div class="live-ov live-l3" id="liveL3"><div class="logo"><b>XZ<em>YT</em></b><small id="liveBugCh"></small></div></div>
@@ -2198,6 +2220,7 @@ if (location.hostname.includes('github.io') && !localStorage.getItem('cfBannerDi
                 <span id="vmTitle" class="vm-title"></span>
                 <button class="vm-fs-btn" id="vmFsBtn" onclick="_vmToggleFullscreen()" title="Fullscreen 全屏" aria-label="Fullscreen">⛶</button>
                 <button class="vm-land-btn" id="vmLandBtn" onclick="_vmToggleLand()" title="横屏 Landscape">⟲ 横屏</button>
+                <button class="vm-bars-toggle" id="vmBarsToggle" type="button" onclick="_vmToggleBars()" title="隐藏控制栏 Hide controls" aria-label="隐藏控制栏 Hide controls">隐藏</button>
                 <button class="vm-close" onclick="closeVideoModal()" aria-label="Close">&times;</button>
             </div>
             <div id="vmPlayer" class="vm-player"></div>
@@ -2884,12 +2907,33 @@ if (location.hostname.includes('github.io') && !localStorage.getItem('cfBannerDi
         if (v && v.webkitEnterFullscreen) v.webkitEnterFullscreen();
     }
 
+    function _vmSetBarsHidden(hidden) {
+        var dialog = document.querySelector('#videoModal .vm-dialog');
+        var toggle = document.getElementById('vmBarsToggle');
+        if (!dialog || !toggle) return;
+        dialog.classList.toggle('vm-bars-hidden', hidden);
+        toggle.textContent = hidden ? '显示' : '隐藏';
+        var label = hidden ? '显示控制栏 Show controls' : '隐藏控制栏 Hide controls';
+        toggle.title = label;
+        toggle.setAttribute('aria-label', label);
+        toggle.setAttribute('aria-expanded', hidden ? 'false' : 'true');
+    }
+
+    function _vmToggleBars() {
+        var dialog = document.querySelector('#videoModal .vm-dialog');
+        var fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+        if (!dialog || (fsEl !== dialog && !dialog.classList.contains('vm-fake'))) return;
+        _vmSetBarsHidden(!dialog.classList.contains('vm-bars-hidden'));
+    }
+
     function _vmSyncFsBtn() {
         var btn = document.getElementById('vmFsBtn');
         if (!btn) return;
         var isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
         btn.textContent = isFs ? '⤡' : '⛶';
         btn.title = isFs ? 'Exit fullscreen 退出全屏' : 'Fullscreen 全屏';
+        var dialog = document.querySelector('#videoModal .vm-dialog');
+        if (!isFs && dialog && !dialog.classList.contains('vm-fake')) _vmSetBarsHidden(false);
     }
     // ⟲ 横屏 / 竖屏 — same idea as XZ Tour / the 直播 player. Tap: go full screen and lock the screen sideways
     // (Android). Where the dialog can't go full screen or the lock is refused (iPhone), fill the page and turn
@@ -2906,6 +2950,7 @@ if (location.hostname.includes('github.io') && !localStorage.getItem('cfBannerDi
         if (d) d.classList.remove('vm-fake', 'vm-rot');
         document.getElementById('videoModal').classList.remove('vm-fake-on');
         _vmLand = null; _vmLandLabel();
+        _vmSetBarsHidden(false);
     }
     function _vmToggleLand() {
         var d = document.querySelector('#videoModal .vm-dialog'); if (!d) return;
