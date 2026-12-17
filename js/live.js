@@ -185,7 +185,11 @@
     el.classList.remove('rot');
     if (on) {
       var rotate = function () { if (landOn && innerHeight > innerWidth) el.classList.add('rot'); };
-      if (!fake && fsEl() && ori && ori.lock) ori.lock('landscape').catch(rotate); else rotate();
+      if (!fake && fsEl() && ori && ori.lock) {
+        setTimeout(rotate, 500);   // DevTools can leave lock() pending without rotating its emulated viewport
+        try { Promise.resolve(ori.lock('landscape')).then(function () { setTimeout(rotate, 350); }, rotate); }
+        catch (e) { rotate(); }
+      } else rotate();
     } else if (ori && ori.unlock) { try { ori.unlock(); } catch (e) {} }
     var lb = $('liveLand');
     lb.innerHTML = on ? '⟳<span>竖屏</span>' : '⟳<span>横屏</span>';
@@ -193,8 +197,8 @@
   }
   function syncBarToggle() {
     var stage = $('liveStage'), b = $('liveBarToggle'), hidden = stage.classList.contains('bar-hidden');
-    var label = hidden ? '显示状态栏 Show status bar' : '隐藏状态栏 Hide status bar';
-    b.innerHTML = hidden ? '⌄<span>显示</span>' : '⌃<span>隐藏</span>';
+    var label = hidden ? '显示控制栏 Show controls' : '隐藏控制栏 Hide controls';
+    b.innerHTML = hidden ? '⌄<span>显示控制栏</span>' : '⌃<span>隐藏控制栏</span>';
     b.setAttribute('aria-label', label); b.setAttribute('aria-expanded', hidden ? 'false' : 'true'); b.title = label;
   }
   function toggleBar() {
@@ -440,6 +444,10 @@
     placeBar();
     if (mqDesk.addEventListener) mqDesk.addEventListener('change', placeBar); else mqDesk.addListener(placeBar);
     window.addEventListener('resize', placeBar);
+    window.addEventListener('resize', function () {
+      if (!landOn || !isFs()) return;
+      $('liveStage').classList.toggle('rot', innerHeight > innerWidth);
+    });
     $('liveLand').title = '横屏 Landscape';
     document.addEventListener('fullscreenchange', syncFs);
     document.addEventListener('webkitfullscreenchange', syncFs);

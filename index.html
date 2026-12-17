@@ -600,11 +600,14 @@ display:inline
 .vm-bars-toggle{display:none;align-items:center;justify-content:center;padding:5px 8px;border:1px solid #444;border-radius:6px;background:#222;color:#ddd;font:inherit;font-size:.75rem;font-weight:600;line-height:1.2;white-space:nowrap;cursor:pointer;flex-shrink:0}
 .vm-bars-toggle:hover{color:#fff;border-color:#777}
 .vm-dialog:fullscreen .vm-bars-toggle,.vm-dialog:-webkit-full-screen .vm-bars-toggle,.vm-dialog.vm-fake .vm-bars-toggle{display:inline-flex}
-.vm-dialog.vm-bars-hidden .vm-footer{display:none!important}
-.vm-dialog.vm-bars-hidden .vm-header{align-items:center;min-height:40px;padding:4px 12px}
-.vm-dialog.vm-bars-hidden .vm-title,.vm-dialog.vm-bars-hidden .vm-fs-btn,.vm-dialog.vm-bars-hidden .vm-land-btn{display:none!important}
-.vm-dialog.vm-bars-hidden .vm-bars-toggle{margin-left:auto}
-.vm-dialog.vm-bars-hidden .vm-close{margin:0}
+.vm-dialog:fullscreen .vm-header,.vm-dialog.vm-fake .vm-header{align-items:center}
+.vm-dialog:fullscreen .vm-header .vm-title,.vm-dialog.vm-fake .vm-header .vm-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vm-dialog.vm-bars-hidden .vm-header,.vm-dialog.vm-bars-hidden .vm-footer{display:none!important}
+.vm-dialog.vm-bars-hidden>.vm-bars-toggle{position:absolute;top:12px;right:12px;z-index:40;min-height:40px}
+@media(min-width:769px){
+ .vm-dialog.vm-bars-hidden>.vm-bars-toggle{top:2px;right:155px;width:auto;height:40px;min-width:40px;min-height:40px;padding:0 8px;border:0;border-radius:20px;background:transparent;color:#fff;font:600 12px Arial,sans-serif;box-shadow:none}
+ .vm-dialog.vm-bars-hidden>.vm-bars-toggle:hover{background:rgba(255,255,255,.15)}
+}
 
 .vm-fs-btn{background:none;border:none;color:#888;font-size:1.25rem;cursor:pointer;line-height:1;padding:0 2px;flex-shrink:0;margin-top:0}
 .vm-fs-btn:hover{color:#fff}
@@ -1828,6 +1831,9 @@ body.live-on .live-wrap{margin-top:0;padding-top:12px}
 .live-stage.is-fs .live-bar-toggle{display:inline-flex}
 .live-stage.is-fs .live-ctl>.live-bar-toggle{position:static;min-width:0;min-height:32px;padding:4px 10px;font:inherit;white-space:nowrap}
 .live-stage.is-fs .live-mini>.live-bar-toggle{position:static;flex:none;width:auto;height:44px;min-width:56px;min-height:44px;padding:0 6px}
+.live-stage.is-fs .live-bar-toggle{background:#1a1a24;border:1px solid #262633;border-radius:999px;color:#eee}
+.live-stage.is-fs .live-bar-toggle:hover{border-color:#3a3a48}
+.live-stage.is-fs .live-ctl>.live-bar-toggle{font:400 13px/1.2 system-ui,sans-serif;padding:4px 10px}
 .live-stage.is-fs.bar-hidden .live-head,.live-stage.is-fs.bar-hidden>.live-bar{display:none!important}
 @media(max-width:768px){.live-stage .live-bar-toggle{width:auto;min-width:56px;height:44px;padding:0 6px;font-size:13px}.live-stage .live-bar-toggle span{display:inline}}
 /* full screen on a phone held sideways / turned with 横屏 (and other screens under ~1000 px wide): 正在 box left,
@@ -2130,7 +2136,7 @@ if (location.hostname.includes('github.io') && !localStorage.getItem('cfBannerDi
                       <div class="live-mini"><div class="mini-next" id="liveMini" title="完整节目单"></div><button class="live-all" id="liveAllBtn">☰ <i class="fl">完整</i>节目单 <span>Full list</span></button></div>
                     </div>
                     <div class="live-stage" id="liveStage">
-                      <button type="button" class="live-bar-toggle" id="liveBarToggle" aria-label="隐藏状态栏 Hide status bar" aria-expanded="true" title="隐藏状态栏 Hide status bar">⌃<span>隐藏</span></button>
+                      <button type="button" class="live-bar-toggle" id="liveBarToggle" aria-label="隐藏控制栏 Hide controls" aria-expanded="true" title="隐藏控制栏 Hide controls">⌃<span>隐藏控制栏</span></button>
                       <div class="live-box"><div id="livePlayer"></div><div class="live-shield" id="liveShield"></div>
                         <div class="live-ov live-tl"><span class="live-badge"><i></i><b class="on">直播 LIVE</b><b class="lag"></b></span></div>
                         <div class="live-ov live-l3" id="liveL3"><div class="logo"><b>XZ<em>YT</em></b><small id="liveBugCh"></small></div></div>
@@ -2218,9 +2224,9 @@ if (location.hostname.includes('github.io') && !localStorage.getItem('cfBannerDi
         <div class="vm-dialog">
             <div class="vm-header">
                 <span id="vmTitle" class="vm-title"></span>
+                <button class="vm-bars-toggle" id="vmBarsToggle" type="button" onclick="_vmToggleBars()" title="隐藏控制栏 Hide controls" aria-label="隐藏控制栏 Hide controls">隐藏控制栏</button>
                 <button class="vm-fs-btn" id="vmFsBtn" onclick="_vmToggleFullscreen()" title="Fullscreen 全屏" aria-label="Fullscreen">⛶</button>
                 <button class="vm-land-btn" id="vmLandBtn" onclick="_vmToggleLand()" title="横屏 Landscape">⟲ 横屏</button>
-                <button class="vm-bars-toggle" id="vmBarsToggle" type="button" onclick="_vmToggleBars()" title="隐藏控制栏 Hide controls" aria-label="隐藏控制栏 Hide controls">隐藏</button>
                 <button class="vm-close" onclick="closeVideoModal()" aria-label="Close">&times;</button>
             </div>
             <div id="vmPlayer" class="vm-player"></div>
@@ -2270,7 +2276,7 @@ if (location.hostname.includes('github.io') && !localStorage.getItem('cfBannerDi
     </div>
 
     <!-- Load external JS files -->
-    <script src="js/render.js"></script>
+    <script src="js/render.js?v=20261216-play-all"></script>
     <script src="js/data-loader.js"></script>
     <script src="js/live.js"></script>
     <script src="js/modes.js"></script>
@@ -2895,6 +2901,11 @@ if (location.hostname.includes('github.io') && !localStorage.getItem('cfBannerDi
         var dialog = document.querySelector('#videoModal .vm-dialog');
         if (!dialog) return;
         var fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+        if (dialog.classList.contains('vm-fake')) {
+            _vmLandReset();
+            _vmSyncFsBtn();
+            return;
+        }
         if (fsEl) {
             (document.exitFullscreen || document.webkitExitFullscreen || function () {}).call(document);
             return;
@@ -2910,9 +2921,15 @@ if (location.hostname.includes('github.io') && !localStorage.getItem('cfBannerDi
     function _vmSetBarsHidden(hidden) {
         var dialog = document.querySelector('#videoModal .vm-dialog');
         var toggle = document.getElementById('vmBarsToggle');
-        if (!dialog || !toggle) return;
+        var header = dialog && dialog.querySelector('.vm-header');
+        if (!dialog || !header || !toggle) return;
         dialog.classList.toggle('vm-bars-hidden', hidden);
-        toggle.textContent = hidden ? '显示' : '隐藏';
+        if (hidden) dialog.appendChild(toggle);
+        else {
+            var fsButton = header.querySelector('.vm-fs-btn');
+            if (fsButton) header.insertBefore(toggle, fsButton); else header.appendChild(toggle);
+        }
+        toggle.textContent = hidden ? '显示控制栏' : '隐藏控制栏';
         var label = hidden ? '显示控制栏 Show controls' : '隐藏控制栏 Hide controls';
         toggle.title = label;
         toggle.setAttribute('aria-label', label);
@@ -2929,11 +2946,11 @@ if (location.hostname.includes('github.io') && !localStorage.getItem('cfBannerDi
     function _vmSyncFsBtn() {
         var btn = document.getElementById('vmFsBtn');
         if (!btn) return;
-        var isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+        var dialog = document.querySelector('#videoModal .vm-dialog');
+        var isFs = !!(document.fullscreenElement || document.webkitFullscreenElement) || !!(dialog && dialog.classList.contains('vm-fake'));
         btn.textContent = isFs ? '⤡' : '⛶';
         btn.title = isFs ? 'Exit fullscreen 退出全屏' : 'Fullscreen 全屏';
-        var dialog = document.querySelector('#videoModal .vm-dialog');
-        if (!isFs && dialog && !dialog.classList.contains('vm-fake')) _vmSetBarsHidden(false);
+        if (!isFs && dialog) _vmSetBarsHidden(false);
     }
     // ⟲ 横屏 / 竖屏 — same idea as XZ Tour / the 直播 player. Tap: go full screen and lock the screen sideways
     // (Android). Where the dialog can't go full screen or the lock is refused (iPhone), fill the page and turn
@@ -2951,6 +2968,7 @@ if (location.hostname.includes('github.io') && !localStorage.getItem('cfBannerDi
         document.getElementById('videoModal').classList.remove('vm-fake-on');
         _vmLand = null; _vmLandLabel();
         _vmSetBarsHidden(false);
+        _vmSyncFsBtn();
     }
     function _vmToggleLand() {
         var d = document.querySelector('#videoModal .vm-dialog'); if (!d) return;

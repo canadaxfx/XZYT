@@ -301,19 +301,10 @@ function plRenderPanel() {
 function plPlayFrom(i) {
     _vmOpenQueue(playlist.slice(), i);
 }
-// Entries have no dates, so this is purely list order vs. its reverse:
-//   "▶ Play All"     = play the queue as listed (episode 1 → N, drama order as added)
-//   "▶ Play Reverse" = same queue, flipped
-// The label predicts what the NEXT press plays; pressing plays that, then flips the label.
-var _plRev = false;
+// Play the saved playlist in its displayed order.
 function plPlayAll() {
     if (!playlist.length) return;
-    var q = playlist.slice();
-    if (_plRev) q.reverse();          // "Play Reverse" flips the list order
-    _vmOpenQueue(q, 0);
-    _plRev = !_plRev;
-    var b = document.getElementById('plDirBtn');
-    if (b) b.textContent = _plRev ? '▶ Play Reverse' : '▶ Play All';
+    _vmOpenQueue(playlist.slice(), 0);
 }
 function plShufflePlay() {
     if (!playlist.length) return;
