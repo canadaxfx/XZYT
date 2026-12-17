@@ -25,8 +25,8 @@
     <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
     <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
-    <!-- Preload first hero still -->
-    <link rel="preload" as="image" href="images/stills/xiao-zhan1-1.jpg">
+    <!-- hero film strip photos come from the photo server -->
+    <link rel="preconnect" href="https://assets.xz-studio-gallery.com">
 
     <!-- ALL YOUR EXISTING CSS STAYS EXACTLY THE SAME -->
 <style>
@@ -2021,47 +2021,27 @@ if (location.hostname.includes('github.io') && !localStorage.getItem('cfBannerDi
 
         <!-- drifting film strip: the stills in debut order, listed ONCE (the script below repeats the set for the
              seamless loop and sets the speed). Add photos with stills.py (shrinks them to the size rule). -->
+        <!-- drifting film strip: ONE shared list for XZYT, XZWorks and XZ Media Hub, on the photo server
+             (assets.xz-studio-gallery.com/hero-strip/strip.json). Add / remove photos with XZYT's stills.py;
+             nothing needs pushing here. The set is repeated once for the seamless loop; ~1.38 s per still. -->
         <div class="hero-strip-wrap" aria-hidden="true">
-            <div class="hero-strip">
-                <div class="still"><img src="images/stills/xiao-zhan1-1.jpg" alt="" loading="eager" decoding="async"></div>
-                <div class="still"><img src="images/stills/xiao-zhan1-2.jpg" alt="" loading="lazy" decoding="async"></div>
-                <div class="still"><img src="images/stills/xiao-zhan1-3.jpg" alt="" loading="lazy" decoding="async"></div>
-                <div class="still"><img src="images/stills/xiao-zhan1-4.jpg" alt="" loading="lazy" decoding="async"></div>
-                <div class="still"><img src="images/stills/xiao-zhan1-5.jpg" alt="" loading="lazy" decoding="async"></div>
-                <div class="still"><img src="images/stills/xiao-zhan1-6.jpg" alt="" loading="lazy" decoding="async"></div>
-                <div class="still"><img src="images/stills/xiao-zhan1-7.jpg" alt="" loading="lazy" decoding="async"></div>
-                <div class="still"><img src="images/stills/xiao-zhan1-8.jpg" alt="" loading="lazy" decoding="async"></div>
-                <div class="still"><img src="images/stills/xiao-zhan1-9.jpg" alt="" loading="lazy" decoding="async"></div>
-                <div class="still"><img src="images/stills/xiao-zhan1-10.jpg" alt="" loading="lazy" decoding="async"></div>
-                <div class="still"><img src="images/stills/xiao-zhan1-11.jpg" alt="" loading="lazy" decoding="async"></div>
-                <div class="still"><img src="images/stills/xiao-zhan1-12.jpg" alt="" loading="lazy" decoding="async"></div>
-                <div class="still"><img src="images/stills/xiao-zhan1-13.jpg" alt="" loading="lazy" decoding="async"></div>
-                <div class="still"><img src="images/stills/xiao-zhan1-14.jpg" alt="" loading="lazy" decoding="async"></div>
-                <div class="still"><img src="images/stills/xiao-zhan1-15.jpg" alt="" loading="lazy" decoding="async"></div>
-                <div class="still"><img src="images/stills/xiao-zhan1-16.jpg" alt="" loading="lazy" decoding="async"></div>
-                <div class="still"><img src="images/stills/xiao-zhan1-17.jpg" alt="" loading="lazy" decoding="async"></div>
-                <div class="still"><img src="images/stills/xiao-zhan1-18.jpg" alt="" loading="lazy" decoding="async"></div>
-                <div class="still"><img src="images/stills/xiao-zhan1-19.jpg" alt="" loading="lazy" decoding="async"></div>
-                <div class="still"><img src="images/stills/xiao-zhan1-20.jpg" alt="" loading="lazy" decoding="async"></div>
-                <div class="still"><img src="images/stills/xiao-zhan1-21.jpg" alt="" loading="lazy" decoding="async"></div>
-                <div class="still"><img src="images/stills/xiao-zhan1-22.jpg" alt="" loading="lazy" decoding="async"></div>
-                <div class="still"><img src="images/stills/xiao-zhan2-1.jpg" alt="" loading="lazy" decoding="async"></div>
-                <div class="still"><img src="images/stills/xiao-zhan2-2.jpg" alt="" loading="lazy" decoding="async"></div>
-                <div class="still"><img src="images/stills/xiao-zhan2-3.jpg" alt="" loading="lazy" decoding="async"></div>
-                <div class="still"><img src="images/stills/xiao-zhan2-4.jpg" alt="" loading="lazy" decoding="async"></div>
-                <div class="still"><img src="images/stills/xiao-zhan2-5.jpeg" alt="" loading="lazy" decoding="async"></div>
-                <div class="still"><img src="images/stills/xiao-zhan2-6.jpg" alt="" loading="lazy" decoding="async"></div>
-                <div class="still"><img src="images/stills/xiao-zhan2-7.jpg" alt="" loading="lazy" decoding="async"></div>
-                <div class="still"><img src="images/stills/xiao-zhan3-1.jpg" alt="" loading="lazy" decoding="async"></div>
-            </div>
+            <div class="hero-strip"></div>
             <script>
-            /* repeat the set once for a seamless loop (the drift moves by -50%), and keep the drift speed the same
-               however many stills there are: ~1.38 s per still (29 stills took 40 s) */
             (function () {
-                var strip = document.querySelector('.hero-strip'); if (!strip) return;
-                var stills = strip.querySelectorAll('.still'), n = stills.length;
-                stills.forEach(function (s) { var c = s.cloneNode(true), img = c.querySelector('img'); if (img) img.loading = 'lazy'; strip.appendChild(c); });
-                strip.style.animationDuration = (n * 40 / 29).toFixed(1) + 's';
+                var strip = document.querySelector('.hero-strip'); if (!strip || !window.fetch) return;
+                fetch('https://assets.xz-studio-gallery.com/hero-strip/strip.json?t=' + Math.floor(Date.now() / 60000))
+                    .then(function (r) { return r.ok ? r.json() : null; })
+                    .then(function (d) {
+                        var list = d && d.stills; if (!list || !list.length) return;
+                        var html = '';
+                        list.concat(list).forEach(function (n, i) {
+                            html += '<div class="still"><img src="' + d.base + encodeURIComponent(n) + '" alt="" loading="' +
+                                (i < 8 ? 'eager' : 'lazy') + '" decoding="async"></div>';
+                        });
+                        strip.innerHTML = html;
+                        strip.style.animationDuration = (list.length * 40 / 29).toFixed(1) + 's';
+                    })
+                    .catch(function () {});
             })();
             </script>
         </div>
