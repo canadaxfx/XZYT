@@ -597,16 +597,17 @@ display:inline
 .vm-title{color:#e8e8e8;font-size:.85rem;font-weight:600;flex:1;line-height:1.4}
 .vm-close{background:none;border:none;color:#888;font-size:1.8rem;cursor:pointer;line-height:1;padding:0;flex-shrink:0;margin-top:-2px}
 .vm-close:hover{color:#fff}
-.vm-bars-toggle{display:none;align-items:center;justify-content:center;padding:5px 8px;border:1px solid #444;border-radius:6px;background:#222;color:#ddd;font:inherit;font-size:.75rem;font-weight:600;line-height:1.2;white-space:nowrap;cursor:pointer;flex-shrink:0}
+.vm-bars-toggle{display:none;align-items:center;justify-content:center;padding:4px 9px;border:1px solid #444;border-radius:999px;background:none;color:#ccc;font:400 .75rem/1 system-ui,sans-serif;white-space:nowrap;cursor:pointer;flex-shrink:0}
 .vm-bars-toggle:hover{color:#fff;border-color:#777}
 .vm-dialog:fullscreen .vm-bars-toggle,.vm-dialog:-webkit-full-screen .vm-bars-toggle,.vm-dialog.vm-fake .vm-bars-toggle{display:inline-flex}
 .vm-dialog:fullscreen .vm-header,.vm-dialog.vm-fake .vm-header{align-items:center}
 .vm-dialog:fullscreen .vm-header .vm-title,.vm-dialog.vm-fake .vm-header .vm-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .vm-dialog.vm-bars-hidden .vm-header,.vm-dialog.vm-bars-hidden .vm-footer{display:none!important}
-.vm-dialog.vm-bars-hidden>.vm-bars-toggle{position:absolute;top:12px;right:12px;z-index:40;min-height:40px}
+.vm-dialog.vm-bars-hidden>.vm-bars-toggle{position:absolute;top:12px;right:12px;z-index:40;width:auto;height:auto;min-width:0;min-height:0}
+@media(max-width:768px){.vm-dialog.vm-bars-hidden>.vm-bars-toggle{top:8px}}
 @media(min-width:769px){
- .vm-dialog.vm-bars-hidden>.vm-bars-toggle{top:2px;right:155px;width:auto;height:40px;min-width:40px;min-height:40px;padding:0 8px;border:0;border-radius:20px;background:transparent;color:#fff;font:600 12px Arial,sans-serif;box-shadow:none}
- .vm-dialog.vm-bars-hidden>.vm-bars-toggle:hover{background:rgba(255,255,255,.15)}
+ .vm-dialog.vm-bars-hidden>.vm-bars-toggle{top:12px;right:163px}
+
 }
 
 .vm-fs-btn{background:none;border:none;color:#888;font-size:1.25rem;cursor:pointer;line-height:1;padding:0 2px;flex-shrink:0;margin-top:0}
@@ -1837,7 +1838,7 @@ body.live-on .live-wrap{margin-top:0;padding-top:12px}
 .live-stage.is-fs.bar-hidden .live-head,.live-stage.is-fs.bar-hidden>.live-bar{display:none!important}
 .live-stage.is-fs.bar-hidden .live-bar-toggle{min-width:0;min-height:0;height:auto;padding:4px 10px;gap:6px;font:400 13px/normal system-ui,sans-serif}
 @media(max-width:768px){.live-stage .live-bar-toggle{width:auto;min-width:56px;height:44px;padding:0 6px;font-size:13px}.live-stage .live-bar-toggle span{display:inline}}
-@media(max-width:768px){.live-stage.is-fs .live-ctl>.live-bar-toggle{height:auto;min-height:0;min-width:0;padding:7px 10px;font:400 14px/normal system-ui,sans-serif;gap:6px}.live-stage.is-fs .live-mini>.live-bar-toggle{height:auto;min-height:0;min-width:0;padding:7px 9px;font:400 14px/normal system-ui,sans-serif;gap:6px}.live-stage.is-fs .live-bar-toggle{background:#22222d;border:0}}
+@media(max-width:768px){.live-stage.is-fs .live-ctl>.live-bar-toggle{height:auto;min-height:32px;min-width:0;padding:7px 10px;font:400 14px/normal system-ui,sans-serif;gap:6px}.live-stage.is-fs .live-mini>.live-bar-toggle{height:auto;min-height:32px;min-width:0;padding:7px 9px;font:400 14px/normal system-ui,sans-serif;gap:6px}.live-stage.is-fs .live-bar-toggle{background:#22222d;border:0}}
 @media(max-width:768px){.live-stage.is-fs.bar-hidden .live-bar-toggle{min-width:0;min-height:32px;height:auto;padding:7px 9px;gap:6px;font:400 14px/normal system-ui,sans-serif}}
 /* full screen on a phone held sideways / turned with 横屏 (and other screens under ~1000 px wide): 正在 box left,
    LIVE exactly in the middle (two equal sides), buttons right — YouTube / sound / pause as icons so they fit their half */
