@@ -1829,13 +1829,16 @@ body.live-on .live-wrap{margin-top:0;padding-top:12px}
 .live-stage.is-fs{position:relative}
 .live-stage .live-bar-toggle{display:none;position:absolute;z-index:20;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));align-items:center;justify-content:center;gap:5px;min-width:44px;min-height:44px;padding:0 12px;border:1px solid rgba(255,255,255,.2);border-radius:8px;background:rgba(22,22,31,.88);color:#eee;font:600 13px/1.2 system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
 .live-stage.is-fs .live-bar-toggle{display:inline-flex}
-.live-stage.is-fs .live-ctl>.live-bar-toggle{position:static;min-width:0;min-height:32px;padding:4px 10px;font:inherit;white-space:nowrap}
+.live-stage.is-fs .live-ctl>.live-bar-toggle{position:static;min-width:0;min-height:0;padding:4px 10px;font:400 13px/normal system-ui,sans-serif;white-space:nowrap}
 .live-stage.is-fs .live-mini>.live-bar-toggle{position:static;flex:none;width:auto;height:44px;min-width:56px;min-height:44px;padding:0 6px}
 .live-stage.is-fs .live-bar-toggle{background:#1a1a24;border:1px solid #262633;border-radius:999px;color:#eee}
 .live-stage.is-fs .live-bar-toggle:hover{border-color:#3a3a48}
-.live-stage.is-fs .live-ctl>.live-bar-toggle{font:400 13px/1.2 system-ui,sans-serif;padding:4px 10px}
+.live-stage.is-fs .live-ctl>.live-bar-toggle{gap:6px;min-height:0;padding:4px 10px;font:400 13px/normal system-ui,sans-serif}.live-stage.is-fs .live-bar-toggle span{font-size:12.5px;color:#cfcfd6}
 .live-stage.is-fs.bar-hidden .live-head,.live-stage.is-fs.bar-hidden>.live-bar{display:none!important}
+.live-stage.is-fs.bar-hidden .live-bar-toggle{min-width:0;min-height:0;height:auto;padding:4px 10px;gap:6px;font:400 13px/normal system-ui,sans-serif}
 @media(max-width:768px){.live-stage .live-bar-toggle{width:auto;min-width:56px;height:44px;padding:0 6px;font-size:13px}.live-stage .live-bar-toggle span{display:inline}}
+@media(max-width:768px){.live-stage.is-fs .live-ctl>.live-bar-toggle{height:auto;min-height:0;min-width:0;padding:7px 10px;font:400 14px/normal system-ui,sans-serif;gap:6px}.live-stage.is-fs .live-mini>.live-bar-toggle{height:auto;min-height:0;min-width:0;padding:7px 9px;font:400 14px/normal system-ui,sans-serif;gap:6px}.live-stage.is-fs .live-bar-toggle{background:#22222d;border:0}}
+@media(max-width:768px){.live-stage.is-fs.bar-hidden .live-bar-toggle{min-width:0;min-height:32px;height:auto;padding:7px 9px;gap:6px;font:400 14px/normal system-ui,sans-serif}}
 /* full screen on a phone held sideways / turned with 横屏 (and other screens under ~1000 px wide): 正在 box left,
    LIVE exactly in the middle (two equal sides), buttons right — YouTube / sound / pause as icons so they fit their half */
 .live-stage.is-fs .live-head{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important}
